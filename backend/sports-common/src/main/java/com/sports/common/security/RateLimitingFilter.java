@@ -2,6 +2,7 @@ package com.sports.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sports.common.dto.ErrorResponse;
+import com.sports.common.exception.ApiErrorCode;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.dao.DuplicateKeyException;
@@ -92,12 +93,13 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setHeader("Retry-After", "60");
 
-            // No path disclosure in the error response
+            ApiErrorCode rateLimitCode = ApiErrorCode.TOO_MANY_REQUESTS;
+            String lang = request.getHeader("Accept-Language");
             ErrorResponse errorResponse = ErrorResponse.of(
-                    HttpStatus.TOO_MANY_REQUESTS.value(),
-                    "TOO_MANY_REQUESTS",
-                    "تجاوزت الحد المسموح به من الطلبات. يرجى الانتظار دقيقة وتكرار المحاولة.",
-                    null  // ← never expose the request path
+                    rateLimitCode.getStatusValue(),
+                    rateLimitCode.getCode(),
+                    rateLimitCode.getMessage(lang),
+                    null
             );
 
             response.getWriter().write(objectMapper.writeValueAsString(errorResponse));

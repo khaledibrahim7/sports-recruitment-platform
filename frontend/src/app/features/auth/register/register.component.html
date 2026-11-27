@@ -95,7 +95,7 @@
               <label for="position">المركز الأساسي <span class="required-mark">*</span></label>
               <select id="position" name="position" [(ngModel)]="position" required class="form-select">
                 @for (pos of playerPositions; track pos) {
-                  <option [value]="pos">{{ playerPositionLabels[pos].ar }}</option>
+                  <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
                 }
               </select>
             </div>
@@ -105,7 +105,7 @@
                 <option value="">لا يوجد</option>
                 @for (pos of playerPositions; track pos) {
                   @if (pos !== position) {
-                    <option [value]="pos">{{ playerPositionLabels[pos].ar }}</option>
+                    <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
                   }
                 }
               </select>

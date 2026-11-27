@@ -2,46 +2,50 @@
   <div class="video-backdrop" (click)="closeModal()">
     <div class="video-modal-shell" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" (click)="$event.stopPropagation()">
 
-      <!-- ══ Header ══ -->
       <div class="vm-header">
         <div class="vm-title">
           <span class="vm-brand">
             <i class="fa-solid fa-shield-halved"></i>
-            المشغّل الحصري
+            {{ i18n.isRtl() ? 'المشغّل الرسمي' : 'Official Player' }}
           </span>
-          <span class="vm-player-name" id="video-modal-title">فيديوهات اللاعب: {{ playerName }}</span>
+          <span class="vm-player-name" id="video-modal-title">
+            {{ i18n.isRtl() ? 'فيديوهات اللاعب:' : 'Player Videos:' }} {{ playerName }}
+          </span>
         </div>
         <div class="vm-header-actions">
           @if (videoItems.length > 0) {
             <span class="vm-count-badge">
               <i class="fa-solid fa-film"></i>
-              {{ videoItems.length }} مقطع{{ videoItems.length > 1 ? '' : '' }}
+              {{ videoItems.length }} {{ i18n.isRtl() ? 'مقطع' : 'Clips' }}
             </span>
           }
-          <button type="button" class="vm-close-btn" (click)="closeModal()" title="إغلاق" aria-label="إغلاق نافذة الفيديو">
+          <button
+            type="button"
+            class="vm-close-btn"
+            (click)="closeModal()"
+            [title]="i18n.isRtl() ? 'إغلاق' : 'Close'"
+            [attr.aria-label]="i18n.isRtl() ? 'إغلاق نافذة الفيديو' : 'Close video dialog'"
+          >
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- ══ Player Area ══ -->
       <div class="vm-player-area">
-
-        <!-- ── Empty State ── -->
         @if (videoItems.length === 0) {
           <div class="vm-empty-state">
             <div class="vm-empty-icon">
               <i class="fa-solid fa-clapperboard"></i>
             </div>
-            <h3>لم تُضَف مقاطع فيديو بعد</h3>
-            <p>لم يقم اللاعب <strong>{{ playerName }}</strong> بإضافة مقاطع مهاراته حتى الآن.</p>
+            <h3>{{ i18n.isRtl() ? 'لم تُضَف مقاطع فيديو بعد' : 'No performance videos added yet' }}</h3>
+            <p>
+              {{ i18n.isRtl() ? 'لم يقم اللاعب بإرفاق مقاطع الأداء حتى الآن:' : 'No clips have been attached yet for:' }}
+              <strong>{{ playerName }}</strong>
+            </p>
           </div>
 
-        <!-- ── Poster / Thumbnail (before play) ── -->
         } @else if (showPoster) {
           <div class="vm-poster" (click)="playVideo()">
-
-            <!-- YouTube thumbnail poster -->
             @if (currentThumbnail) {
               <img
                 [src]="currentThumbnail"
@@ -58,27 +62,22 @@
               </div>
             }
 
-            <!-- Play button overlay -->
             <div class="vm-play-overlay">
               <div class="vm-play-btn-wrap">
                 <div class="vm-play-btn">
                   <i class="fa-solid fa-play"></i>
                 </div>
                 <span class="vm-play-label">
-                  اضغط لتشغيل المقطع
-                  @if (videoItems[selectedIndex].type === 'youtube') {
-                    <span class="vm-source-tag">YouTube</span>
-                  }
+                  {{ i18n.isRtl() ? 'اضغط لتشغيل المقطع' : 'Click to play clip' }}
                 </span>
               </div>
               <div class="vm-platform-badge">
                 <i class="fa-solid fa-shield-halved"></i>
-                عرض منصة المواهب — محتوى حصري
+                {{ i18n.isRtl() ? 'عرض المنصة — محتوى موثق' : 'Platform Showcase — Verified Media' }}
               </div>
             </div>
           </div>
 
-        <!-- ── Direct MP4 Player ── -->
         } @else if (isDirectVideo) {
           <div class="vm-player-wrapper">
             <video
@@ -89,52 +88,46 @@
               class="vm-video-element"
               preload="metadata"
             ></video>
-            <!-- Platform overlay top-left -->
             <div class="vm-platform-overlay">
-              <i class="fa-solid fa-shield-halved"></i> منصة المواهب
+              <i class="fa-solid fa-shield-halved"></i> {{ i18n.isRtl() ? 'منصة المواهب' : 'Talent Platform' }}
             </div>
           </div>
 
-        <!-- ── Iframe (YouTube / Drive / Vimeo) ── -->
         } @else if (safeEmbedUrl) {
           <div class="vm-player-wrapper">
             <iframe
               [src]="safeEmbedUrl"
               sandbox="allow-scripts allow-same-origin allow-presentation"
               referrerpolicy="strict-origin-when-cross-origin"
-              title="مشغل فيديو اللاعب"
+              [title]="i18n.isRtl() ? 'مشغل فيديو اللاعب' : 'Player video player'"
               frameborder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen
               class="vm-iframe"
             ></iframe>
-            <!-- Blockers over YouTube logo / related thumbnails -->
-            <div class="vm-block-tl"></div>  <!-- top-left logo -->
-            <div class="vm-block-tr"></div>  <!-- top-right title -->
-            <div class="vm-block-br"></div>  <!-- bottom-right watermark -->
-            <!-- Platform overlay -->
+            <div class="vm-block-tl"></div>
+            <div class="vm-block-tr"></div>
+            <div class="vm-block-br"></div>
             <div class="vm-platform-overlay">
-              <i class="fa-solid fa-shield-halved"></i> منصة المواهب
+              <i class="fa-solid fa-shield-halved"></i> {{ i18n.isRtl() ? 'منصة المواهب' : 'Talent Platform' }}
             </div>
           </div>
 
-        <!-- ── Unsupported ── -->
         } @else {
           <div class="vm-empty-state">
             <div class="vm-empty-icon warning">
               <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <h3>يتعذر تشغيل هذا المقطع</h3>
-            <p>صيغة الرابط غير مدعومة داخل المشغّل.</p>
+            <h3>{{ i18n.isRtl() ? 'هذا المقطع قيد المراجعة' : 'This clip is currently unavailable' }}</h3>
+            <p>{{ i18n.isRtl() ? 'يرجى اختيار مقطع آخر من القائمة.' : 'Please select another clip from the list.' }}</p>
           </div>
         }
       </div>
 
-      <!-- ══ Playlist Strip (if multiple unique videos) ══ -->
       @if (videoItems.length > 1) {
         <div class="vm-playlist">
           <div class="vm-playlist-label">
-            <i class="fa-solid fa-list"></i> قائمة المقاطع
+            <i class="fa-solid fa-list"></i> {{ i18n.isRtl() ? 'قائمة المقاطع' : 'Clips Playlist' }}
           </div>
           <div class="vm-playlist-strip">
             @for (item of videoItems; track $index) {
@@ -144,11 +137,13 @@
                 (click)="selectVideo($index)"
                 type="button"
               >
-                <!-- Thumbnail -->
                 <div class="vm-playlist-thumb">
                   @if (item.thumbnailUrl) {
-                    <img [src]="item.thumbnailUrl" [alt]="item.label"
-                         (error)="onPlaylistThumbError($event)" />
+                    <img
+                      [src]="item.thumbnailUrl"
+                      [alt]="item.label"
+                      (error)="onPlaylistThumbError($event)"
+                    />
                   } @else {
                     <i class="fa-solid fa-film"></i>
                   }
@@ -158,15 +153,11 @@
                     </div>
                   }
                 </div>
-                <!-- Label -->
                 <div class="vm-playlist-info">
                   <span class="vm-playlist-name">{{ item.label }}</span>
                   <span class="vm-playlist-type">
-                    @if (item.type === 'youtube') { <i class="fa-brands fa-youtube"></i> }
-                    @else if (item.type === 'drive') { <i class="fa-brands fa-google-drive"></i> }
-                    @else if (item.type === 'vimeo') { <i class="fa-brands fa-vimeo"></i> }
-                    @else { <i class="fa-solid fa-file-video"></i> }
-                    {{ item.type === 'youtube' ? 'يوتيوب' : item.type === 'direct' ? 'رفع مباشر' : item.type }}
+                    <i class="fa-solid fa-shield-halved"></i>
+                    {{ i18n.isRtl() ? 'عرض المنصة' : 'Platform Media' }}
                   </span>
                 </div>
               </button>
@@ -175,17 +166,11 @@
         </div>
       }
 
-      <!-- ══ Footer ══ -->
       <div class="vm-footer">
         <div class="vm-footer-brand">
           <i class="fa-solid fa-shield-halved"></i>
-          <span>مشغّل المواهب الحصري — محمي بموجب سياسة المنصة</span>
+          <span>{{ i18n.isRtl() ? 'مشغّل المواهب الرسمي — محمي بموجب سياسة المنصة' : 'Official Talent Player — Protected under Platform Policy' }}</span>
         </div>
-        @if (isDirectVideo && currentRawUrl) {
-          <a [href]="currentRawUrl" download class="btn btn-primary btn-xs">
-            <i class="fa-solid fa-download"></i> تحميل
-          </a>
-        }
       </div>
 
     </div>

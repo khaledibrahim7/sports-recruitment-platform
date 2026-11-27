@@ -11,6 +11,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { APP_CONFIG } from '../../../core/config/app-config';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { ClubService } from '../../../core/services/club.service';
 import { ToastService } from '../../../core/services/toast.service';
 import {
@@ -18,9 +19,6 @@ import {
   resolveLoadErrorMessage,
   resolvePlatformImageUrl
 } from '../../../core/models/models';
-
-const CLUB_LOAD_ERROR = USER_MESSAGES.CATALOG.CLUBS_UNAVAILABLE;
-const CLUB_EMPTY_RESPONSE_ERROR = USER_MESSAGES.CATALOG.CLUBS_UNAVAILABLE;
 
 @Component({
   selector: 'app-club-list',
@@ -35,6 +33,7 @@ export class ClubListComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  public readonly i18n = inject(I18nService);
   private readonly config = inject(APP_CONFIG);
   private readonly toastService = inject(ToastService);
   private readonly clubService = inject(ClubService);
@@ -48,8 +47,9 @@ export class ClubListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.title.setTitle('الأندية الرياضية المسجلة | الكورة لعبتنا');
-    this.meta.updateTag({ name: 'description', content: 'تصفح ملفات الأندية الرياضية المسجلة وفرص استكشاف اللاعبين.' });
+    const pageMeta = this.i18n.pages().clubs;
+    this.title.setTitle(pageMeta.pageTitle);
+    this.meta.updateTag({ name: 'description', content: pageMeta.metaDescription });
     if (!isPlatformBrowser(this.platformId)) return;
     this.loadClubs();
   }
@@ -66,7 +66,7 @@ export class ClubListComponent implements OnInit {
           this.clubs = res.data;
         } else {
           this.clubs = [];
-          this.loadError = CLUB_EMPTY_RESPONSE_ERROR;
+          this.loadError = USER_MESSAGES.CATALOG.CLUBS_UNAVAILABLE;
           this.toastService.error(this.loadError);
         }
         this.cdr.markForCheck();
@@ -74,7 +74,7 @@ export class ClubListComponent implements OnInit {
       error: (err) => {
         this.isLoading = false;
         this.clubs = [];
-        this.loadError = resolveLoadErrorMessage(err, CLUB_LOAD_ERROR);
+        this.loadError = resolveLoadErrorMessage(err, USER_MESSAGES.CATALOG.CLUBS_UNAVAILABLE);
         this.toastService.error(this.loadError);
         this.cdr.markForCheck();
       }

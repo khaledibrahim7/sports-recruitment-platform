@@ -6,6 +6,7 @@ import com.sports.common.exception.ApiErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -24,13 +25,14 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
             HttpServletResponse response,
             AuthenticationException authException) throws IOException, ServletException {
         ApiErrorCode code = ApiErrorCode.UNAUTHORIZED;
+        String lang = request.getHeader(HttpHeaders.ACCEPT_LANGUAGE);
         response.setStatus(code.getStatusValue());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
         ErrorResponse errorResponse = ErrorResponse.of(
                 code.getStatusValue(),
                 code.getCode(),
-                code.getDefaultMessage(),
+                code.getMessage(lang),
                 null
         );
 

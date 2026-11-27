@@ -28,10 +28,9 @@ import { VideoModalComponent } from '../../../shared/components/video-modal/vide
 import { RadarChartComponent } from '../../../shared/components/radar-chart/radar-chart.component';
 import { TrialOfferModalComponent } from '../../../shared/components/trial-offer-modal/trial-offer-modal.component';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const PLAYER_LOAD_ERROR = USER_MESSAGES.CATALOG.PLAYERS_UNAVAILABLE;
-const PLAYER_EMPTY_RESPONSE_ERROR = USER_MESSAGES.CATALOG.PLAYERS_UNAVAILABLE;
 
 @Component({
   selector: 'app-player-list',
@@ -46,6 +45,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  public readonly i18n = inject(I18nService);
   private readonly toastService = inject(ToastService);
   private readonly playerService = inject(PlayerService);
   public readonly bookmarkService = inject(BookmarkService);
@@ -123,8 +123,9 @@ export class PlayerListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.title.setTitle('دليل اللاعبين | الكورة لعبتنا');
-    this.meta.updateTag({ name: 'description', content: 'ابحث في ملفات اللاعبين المسجلين حسب المركز والعمر والمهارات.' });
+    const pageMeta = this.i18n.pages().players;
+    this.title.setTitle(pageMeta.directoryPageTitle);
+    this.meta.updateTag({ name: 'description', content: pageMeta.directoryMetaDescription });
     if (!isPlatformBrowser(this.platformId)) return;
 
     this.searchSub = this.searchSubject.pipe(
@@ -185,7 +186,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
           this.totalPlayers = res.data.totalElements;
         } else {
           this.players = [];
-          this.loadError = PLAYER_EMPTY_RESPONSE_ERROR;
+          this.loadError = USER_MESSAGES.CATALOG.PLAYERS_UNAVAILABLE;
           this.toastService.error(this.loadError);
         }
         this.cdr.markForCheck();
@@ -193,7 +194,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.isLoading = false;
         this.players = [];
-        this.loadError = resolveLoadErrorMessage(err, PLAYER_LOAD_ERROR);
+        this.loadError = resolveLoadErrorMessage(err, USER_MESSAGES.CATALOG.PLAYERS_UNAVAILABLE);
         this.toastService.error(this.loadError);
         this.cdr.markForCheck();
       }

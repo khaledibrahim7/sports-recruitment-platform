@@ -1,31 +1,33 @@
 <div class="page-container section-padding">
   <div class="container">
     <div class="page-header">
-      <span class="badge badge-academy mb-2"><i class="fa-solid fa-graduation-cap"></i> دليل الأكاديميات</span>
-      <h1>الأكاديميات الرياضية المسجلة</h1>
-      <p>تصفح قائمة الأكاديميات الرياضية وزر صفحاتها الرسمية للتسجيل والتدريب</p>
+      <span class="badge badge-academy mb-2">
+        <i class="fa-solid fa-graduation-cap"></i>
+        {{ i18n.isRtl() ? 'دليل الأكاديميات' : 'Academies Directory' }}
+      </span>
+      <h1>{{ i18n.isRtl() ? 'الأكاديميات الرياضية المسجلة' : 'Registered Sports Academies' }}</h1>
+      <p>{{ i18n.isRtl() ? 'تصفح قائمة الأكاديميات الرياضية المعتمدة وبرامجها التدريبية' : 'Browse official registered sports academies and training programs' }}</p>
     </div>
 
-    <!-- Academies Grid -->
     @if (isLoading) {
       <div class="loading-spinner text-center py-5">
         <i class="fa-solid fa-spinner fa-spin fa-2x text-secondary"></i>
-        <p class="mt-2 text-muted">جاري تحميل قائمة الأكاديميات...</p>
+        <p class="mt-2 text-muted">{{ i18n.isRtl() ? 'جارٍ تحميل قائمة الأكاديميات...' : 'Loading academies directory...' }}</p>
       </div>
     } @else if (loadError) {
       <div class="glass-card empty-state text-center py-5" role="alert">
         <i class="fa-solid fa-triangle-exclamation fa-3x text-secondary mb-3"></i>
-        <h3>تعذر تحميل دليل الأكاديميات</h3>
+        <h3>{{ i18n.isRtl() ? 'قائمة الأكاديميات قيد التحديث' : 'Academies Directory Updating' }}</h3>
         <p class="text-muted mb-3">{{ loadError }}</p>
         <button type="button" (click)="loadAcademies()" class="btn btn-primary btn-sm">
-          <i class="fa-solid fa-rotate-right"></i> إعادة المحاولة
+          <i class="fa-solid fa-rotate-right"></i> {{ i18n.isRtl() ? 'إعادة المحاولة' : 'Try Again' }}
         </button>
       </div>
     } @else if (academies.length === 0) {
       <div class="glass-card empty-state text-center py-5">
         <i class="fa-solid fa-graduation-cap fa-3x text-muted mb-3"></i>
-        <h3>لم يتم العثور على أكاديميات مطابقة</h3>
-        <p class="text-muted">تصفح كل الأكاديميات المسجلة.</p>
+        <h3>{{ i18n.isRtl() ? 'لا توجد أكاديميات مسجلة حالياً' : 'No registered academies yet' }}</h3>
+        <p class="text-muted">{{ i18n.isRtl() ? 'سيتم عرض الأكاديميات المعتمدة فور إضافتها.' : 'Approved academies will appear here once registered.' }}</p>
       </div>
     } @else {
       <div class="academies-grid mt-4">
@@ -41,12 +43,17 @@
 
             <h3 class="academy-name">{{ academy.academyName }}</h3>
 
-            <p class="academy-desc">{{ academy.description || 'أكاديمية رياضية متخصصة في تطوير وتدريب المواهب والناشئين.' }}</p>
+            <p class="academy-desc">
+              {{ academy.description || (i18n.isRtl()
+                ? 'أكاديمية رياضية متخصصة في تطوير وتدريب المواهب والناشئين.'
+                : 'Specialized sports academy dedicated to youth development and athletic training.') }}
+            </p>
 
             <div class="card-footer">
               @if (academy.websiteOrPageUrl) {
-                <a [href]="academy.websiteOrPageUrl" target="_blank" class="btn btn-secondary w-100">
-                  <i class="fa-solid fa-arrow-up-right-from-square"></i> زيارة صفحة الأكاديمية
+                <a [href]="academy.websiteOrPageUrl" target="_blank" rel="noopener noreferrer" class="btn btn-secondary w-100">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  {{ i18n.isRtl() ? 'زيارة الصفحة الرسمية' : 'Visit Official Page' }}
                 </a>
               }
             </div>

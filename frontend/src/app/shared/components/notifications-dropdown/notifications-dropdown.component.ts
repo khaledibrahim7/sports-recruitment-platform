@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { NotificationItem } from '../../../core/models/models';
 
@@ -10,23 +11,23 @@ import { NotificationItem } from '../../../core/models/models';
   imports: [CommonModule],
   template: `
     <div class="notifications-wrapper position-relative">
-      <button type="button" (click)="toggleDropdown()" class="btn-notif-bell" [attr.aria-expanded]="isOpen()" aria-label="الإشعارات">
+      <button type="button" (click)="toggleDropdown()" class="btn-notif-bell" [attr.aria-expanded]="isOpen()" [attr.aria-label]="t().notificationsTitle">
         <i class="fa-solid fa-bell"></i>
-        <span class="notif-label">الإشعارات</span>
+        <span class="notif-label">{{ t().notificationsTitle }}</span>
         @if (unreadCount() > 0) {
           <span class="notif-badge">{{ unreadCount() }}</span>
         }
       </button>
 
       @if (isOpen()) {
-        <div class="notif-dropdown glass-card p-3" role="region" aria-label="قائمة الإشعارات" (click)="$event.stopPropagation()">
+        <div class="notif-dropdown glass-card p-3" role="region" [attr.aria-label]="t().notificationsTitle" (click)="$event.stopPropagation()">
           <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
             <h4 class="m-0 text-sm font-bold">
-              <i class="fa-solid fa-bell text-gold"></i> الإشعارات والفرص
+              <i class="fa-solid fa-bell text-gold"></i> {{ t().notificationsTitle }}
             </h4>
             @if (notifications().length > 0) {
               <button (click)="markAllAsRead()" class="btn-text text-xs text-primary">
-                تمييز الكل كمقروء
+                {{ t().markAllRead }}
               </button>
             }
           </div>
@@ -34,14 +35,14 @@ import { NotificationItem } from '../../../core/models/models';
           @if (notificationService.loadErrorSignal()) {
             <div class="text-warning text-xs py-2" role="alert">
               {{ notificationService.loadErrorSignal() }}
-              <button type="button" class="btn-text text-primary" (click)="notificationService.loadNotifications()">إعادة المحاولة</button>
+              <button type="button" class="btn-text text-primary" (click)="notificationService.loadNotifications()">{{ t().retry }}</button>
             </div>
           }
 
           @if (notifications().length === 0 && !notificationService.loadErrorSignal()) {
             <div class="py-4 text-center text-muted text-xs">
               <i class="fa-solid fa-bell-slash text-lg mb-1 d-block opacity-50"></i>
-              لا توجد إشعارات جديدة حتى الآن
+              {{ t().noNotifications }}
             </div>
           } @else {
             <div class="notif-list">
@@ -146,6 +147,8 @@ import { NotificationItem } from '../../../core/models/models';
   `]
 })
 export class NotificationsDropdownComponent implements OnInit, OnDestroy {
+  public readonly i18n = inject(I18nService);
+  public readonly t = computed(() => this.i18n.pages().layout);
   public readonly notificationService = inject(NotificationService);
   public isOpen = signal(false);
 

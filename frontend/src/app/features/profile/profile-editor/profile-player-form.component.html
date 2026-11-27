@@ -58,7 +58,7 @@
     <label>المركز الرئيسي في الملعب *</label>
     <select [(ngModel)]="form.position" name="position" class="form-select">
       @for (pos of playerPositions; track pos) {
-        <option [value]="pos">{{ playerPositionLabels[pos].ar }}</option>
+        <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
       }
     </select>
   </div>
@@ -85,7 +85,7 @@
           [class.active]="isSecondaryPositionSelected(pos)"
         >
           <i [class]="isSecondaryPositionSelected(pos) ? 'fa-solid fa-check text-gold' : 'fa-solid fa-plus text-muted'"></i>
-          {{ playerPositionLabels[pos].ar }}
+          {{ playerPositionLabels[pos][i18n.lang()] }}
         </button>
       }
     }

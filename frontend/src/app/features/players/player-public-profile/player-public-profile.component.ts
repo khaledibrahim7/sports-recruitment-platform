@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { PlayerService } from '../../../core/services/player.service';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import {
   CompetitionLevelLabels,
   PlayerPositionLabels,
@@ -27,6 +28,7 @@ export class PlayerPublicProfileComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  public readonly i18n = inject(I18nService);
   private readonly players = inject(PlayerService);
   private readonly cdr = inject(ChangeDetectorRef);
 

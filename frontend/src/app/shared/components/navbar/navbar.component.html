@@ -2,52 +2,62 @@
   <div class="container navbar-container">
     <a routerLink="/" class="brand-logo">
       <div class="logo-icon-wrap">
-        <img src="logo.png" alt="الكورة لعبتنا" class="brand-logo-img" />
+        <img src="logo.png" [alt]="t().brandTitleFirst + ' ' + t().brandTitleHighlight" class="brand-logo-img" />
       </div>
       <div class="logo-text">
-        <span class="title">الكورة <span class="highlight">لعبتنا</span></span>
-        <span class="subtitle">منظومة التكشيف واستكشاف المواهب</span>
+        <span class="title">{{ t().brandTitleFirst }} <span class="highlight">{{ t().brandTitleHighlight }}</span></span>
+        <span class="subtitle">{{ t().brandSubtitle }}</span>
       </div>
     </a>
 
     <div class="nav-links">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
-        <i class="fa-solid fa-house"></i> الرئيسية
+        <i class="fa-solid fa-house"></i> {{ t().navHome }}
       </a>
       <a routerLink="/players" routerLinkActive="active" class="nav-item">
-        <i class="fa-solid fa-users"></i> دليل اللاعبين
+        <i class="fa-solid fa-users"></i> {{ t().navPlayers }}
       </a>
       <a routerLink="/academies" routerLinkActive="active" class="nav-item">
-        <i class="fa-solid fa-graduation-cap"></i> دليل الأكاديميات
+        <i class="fa-solid fa-graduation-cap"></i> {{ t().navAcademies }}
       </a>
       <a routerLink="/clubs" routerLinkActive="active" class="nav-item">
-        <i class="fa-solid fa-shield-halved"></i> دليل الأندية
+        <i class="fa-solid fa-shield-halved"></i> {{ t().navClubs }}
       </a>
     </div>
 
-    <div class="nav-auth">
+    <div class="nav-auth d-flex align-items-center gap-2">
+      <button
+        type="button"
+        (click)="toggleLanguage()"
+        class="btn btn-outline btn-sm"
+        [attr.aria-label]="t().switchLanguageAria"
+      >
+        <i class="fa-solid fa-globe"></i>
+        <span>{{ t().switchLanguageLabel }}</span>
+      </button>
+
       @if (isLoggedIn()) {
         <div class="user-menu d-flex align-items-center gap-2">
           <app-notifications-dropdown></app-notifications-dropdown>
-          <a routerLink="/profile" class="user-info" title="إدارة حسابك والبروفايل الشخصي">
+          <a routerLink="/profile" class="user-info" [title]="t().manageAccountTitle">
             <i class="fa-solid fa-circle-user text-primary"></i>
             <span class="user-email">{{ currentUser()?.email }}</span>
             <span class="badge" [ngClass]="getRoleClass(currentUser()?.role)">
               {{ getRoleLabel(currentUser()?.role) }}
             </span>
           </a>
-          <button (click)="logout()" class="btn btn-logout" title="تسجيل الخروج من الحساب">
+          <button type="button" (click)="logout()" class="btn btn-logout" [title]="t().logoutTitle">
             <i class="fa-solid fa-right-from-bracket"></i>
-            <span>تسجيل الخروج</span>
+            <span>{{ t().logout }}</span>
           </button>
         </div>
       } @else {
         <div class="auth-buttons">
           <a routerLink="/login" class="btn btn-outline btn-sm">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i> تسجيل الدخول
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> {{ t().login }}
           </a>
           <a routerLink="/register" class="btn btn-primary btn-sm">
-            <i class="fa-solid fa-user-plus"></i> إنشاء حساب
+            <i class="fa-solid fa-user-plus"></i> {{ t().register }}
           </a>
         </div>
       }

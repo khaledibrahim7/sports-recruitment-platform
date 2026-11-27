@@ -14,9 +14,6 @@ import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { resolveApiRequestContext } from './api-request.matcher';
 
-const SESSION_EXPIRED_MESSAGE = USER_MESSAGES.AUTH.SESSION_EXPIRED;
-const FORBIDDEN_ACTION_MESSAGE = USER_MESSAGES.AUTH.FORBIDDEN_ACTION;
-
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const toastService = inject(ToastService);
@@ -54,7 +51,7 @@ function handleUnauthorizedError(
   return authService.refreshSession().pipe(
     catchError(() => {
       authService.clearSession();
-      toastService.warning(SESSION_EXPIRED_MESSAGE);
+      toastService.warning(USER_MESSAGES.AUTH.SESSION_EXPIRED);
       router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
       return throwError(() => originalError);
     }),
@@ -63,5 +60,5 @@ function handleUnauthorizedError(
 }
 
 function handleForbiddenError(toastService: ToastService): void {
-  toastService.error(FORBIDDEN_ACTION_MESSAGE);
+  toastService.error(USER_MESSAGES.AUTH.FORBIDDEN_ACTION);
 }

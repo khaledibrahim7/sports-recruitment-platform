@@ -4,28 +4,30 @@
       <div class="auth-icon">
         <i class="fa-solid fa-right-to-bracket text-primary"></i>
       </div>
-      <h2>تسجيل الدخول</h2>
-      <p>مرحباً بعودتك! ادخل حسابك لمتابعة استكشاف المواهب</p>
+      <h2>{{ i18n.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}</h2>
+      <p>{{ i18n.isRtl() ? 'مرحباً بعودتك! ادخل حسابك لمتابعة استكشاف المواهب' : 'Welcome back! Access your account to continue talent scouting' }}</p>
     </div>
 
     @if (errorMessage) {
-      <div class="alert alert-danger">
+      <div class="alert alert-danger" role="alert">
         <i class="fa-solid fa-circle-exclamation"></i> {{ errorMessage }}
       </div>
     }
     @if (requiresVerification) {
-      <p class="text-center mb-3"><a routerLink="/verify-account">إعادة إرسال رابط تأكيد البريد</a></p>
+      <p class="text-center mb-3">
+        <a routerLink="/verify-account">{{ i18n.isRtl() ? 'إعادة إرسال رابط تفعيل الحساب' : 'Request a new account activation link' }}</a>
+      </p>
     }
 
     <form (ngSubmit)="onSubmit()" class="auth-form">
       <div class="form-group">
-        <label for="email">البريد الإلكتروني</label>
-        <input 
-          type="email" 
-          id="email" 
-          name="email" 
-          [(ngModel)]="email" 
-          required 
+        <label for="email">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="email"
+          required
           maxlength="150"
           autocomplete="email"
           inputmode="email"
@@ -36,13 +38,13 @@
       </div>
 
       <div class="form-group">
-        <label for="password">كلمة المرور</label>
-        <input 
-          type="password" 
-          id="password" 
-          name="password" 
-          [(ngModel)]="password" 
-          required 
+        <label for="password">{{ i18n.isRtl() ? 'كلمة المرور' : 'Password' }}</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          required
           autocomplete="current-password"
           placeholder="••••••••"
           class="form-control"
@@ -51,15 +53,18 @@
 
       <button type="submit" [disabled]="isLoading" class="btn btn-primary btn-lg w-100">
         @if (isLoading) {
-          <i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول...
+          <i class="fa-solid fa-spinner fa-spin"></i> {{ i18n.isRtl() ? 'جاري الدخول...' : 'Signing in...' }}
         } @else {
-          <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+          <i class="fa-solid fa-right-to-bracket"></i> {{ i18n.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}
         }
       </button>
     </form>
 
     <div class="auth-footer text-center">
-      <p>ليس لديك حساب بعد؟ <a routerLink="/register" class="text-primary font-weight-bold">إنشاء حساب جديد</a></p>
+      <p>
+        {{ i18n.isRtl() ? 'ليس لديك حساب بعد؟' : "Don't have an account yet?" }}
+        <a routerLink="/register" class="text-primary font-weight-bold">{{ i18n.isRtl() ? 'إنشاء حساب جديد' : 'Create Account' }}</a>
+      </p>
     </div>
   </div>
 </div>

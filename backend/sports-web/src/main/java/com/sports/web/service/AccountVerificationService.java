@@ -74,14 +74,18 @@ public class AccountVerificationService {
         String raw = newToken();
         tokens.save(new VerificationToken(user, hash(raw), type, destination, Instant.now().plus(24, ChronoUnit.HOURS)));
         String kind = type == VerificationToken.Type.EMAIL ? "email" : "guardian";
-        String link = publicUrl.replaceAll("/$", "") + "/#/verify-account?kind=" + kind + "&token=" + raw;
+        String link = publicUrl.replaceAll("/$", "") + "/verify-account?kind=" + kind + "&token=" + raw;
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(destination);
-        message.setSubject(type == VerificationToken.Type.EMAIL ? "Confirm your Sports Recruitment account" : "Approve a minor's account");
+        message.setSubject(type == VerificationToken.Type.EMAIL
+                ? "تفعيل الحساب | Account Activation — الكورة لعبتنا"
+                : "توثيق موافقة ولي الأمر | Guardian Consent — الكورة لعبتنا");
         message.setText(type == VerificationToken.Type.EMAIL
-                ? "Confirm your email address using this one-time link (expires in 24 hours):\n" + link
-                : "A player under 18 requested an account. If you are their parent or legal guardian, review the platform's privacy terms and confirm permission for the player's account using this one-time link (expires in 24 hours):\n" + link);
+                ? "يرجى تفعيل البريد الإلكتروني لحسابك عبر الرابط التالي (صالح لمدة 24 ساعة):\n"
+                  + "Please activate your account email using this one-time link (valid for 24 hours):\n" + link
+                : "تم تقديم طلب إنشاء حساب لاعب دون 18 عامًا. بصفتك ولي الأمر القانوني، يرجى مراجعة الشروط وتأكيد الموافقة عبر الرابط التالي (صالح لمدة 24 ساعة):\n"
+                  + "A player under 18 requested an account. As their parent or legal guardian, please confirm consent using this one-time link (valid for 24 hours):\n" + link);
         sender.send(message);
         Instant sentAt = Instant.now();
         if (type == VerificationToken.Type.EMAIL) user.setVerificationEmailSentAt(sentAt);

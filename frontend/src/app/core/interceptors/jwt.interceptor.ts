@@ -1,6 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { APP_CONFIG } from '../config/app-config';
+import { getActiveLanguage } from '../i18n/i18n.service';
 import { resolveApiRequestContext } from './api-request.matcher';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
@@ -16,7 +17,10 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   const authenticatedRequest = req.clone({
     url: context.targetUrl.toString(),
-    withCredentials: true
+    withCredentials: true,
+    setHeaders: {
+      'Accept-Language': getActiveLanguage()
+    }
   });
   return next(authenticatedRequest);
 };

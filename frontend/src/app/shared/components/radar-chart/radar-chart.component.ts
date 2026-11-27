@@ -1,4 +1,18 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { I18nService } from '../../../core/i18n/i18n.service';
+
+interface VertexCoord {
+  x: number;
+  y: number;
+}
+
+interface RadarAxisSpec {
+  ar: string;
+  en: string;
+  x: number;
+  y: number;
+  value: number;
+}
 
 @Component({
   selector: 'app-radar-chart',
@@ -6,30 +20,30 @@ import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } f
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="radar-chart-container text-center">
-      <svg viewBox="0 0 300 300" class="radar-svg" role="img" aria-label="مخطط راداري للمؤشرات الفنية والبدنية">
-        <!-- Background Concentric Hexagons (20%, 40%, 60%, 80%, 100%) -->
+      <svg
+        viewBox="0 0 300 300"
+        class="radar-svg"
+        role="img"
+        [attr.aria-label]="i18n.isRtl() ? 'مخطط راداري للمؤشرات الفنية والبدنية' : 'Technical and physical metrics radar chart'"
+      >
         @for (points of hexagonPolygons; track $index) {
           <polygon [attr.points]="points" class="grid-polygon" />
         }
 
-        <!-- Axes lines from center to outer points -->
         @for (pt of outerPoints; track $index) {
           <line x1="150" y1="150" [attr.x2]="pt.x" [attr.y2]="pt.y" class="grid-axis" />
         }
 
-        <!-- Data Polygon -->
         <polygon [attr.points]="dataPoints" class="data-polygon" />
 
-        <!-- Data Circles on vertices -->
         @for (pt of vertexPoints; track $index) {
           <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" class="data-point-circle" />
         }
 
-        <!-- Labels -->
-        @for (label of labelsInfo; track label.text) {
+        @for (axis of axesInfo; track $index) {
           <g>
-            <text [attr.x]="label.x" [attr.y]="label.y" class="radar-label" text-anchor="middle">
-              {{ label.text }} ({{ label.value }})
+            <text [attr.x]="axis.x" [attr.y]="axis.y" class="radar-label" text-anchor="middle">
+              {{ i18n.isRtl() ? axis.ar : axis.en }} ({{ axis.value }})
             </text>
           </g>
         }
@@ -84,27 +98,30 @@ export class RadarChartComponent implements OnChanges {
   @Input() defending = 65;
   @Input() physicality = 70;
 
+  public readonly i18n = inject(I18nService);
   public dataPoints = '';
-  public outerPoints: { x: number; y: number }[] = [];
-  public vertexPoints: { x: number; y: number }[] = [];
-  public labelsInfo: { x: number; y: number; text: string; value: number }[] = [];
-  public readonly hexagonPolygons: string[];
+  public outerPoints: VertexCoord[] = [];
+  public vertexPoints: VertexCoord[] = [];
+  public axesInfo: RadarAxisSpec[] = [];
 
   private readonly CENTER_X = 150;
   private readonly CENTER_Y = 150;
   private readonly RADIUS = 105;
 
-  private readonly LABELS = [
-    { key: 'pace', text: 'السرعة' },
-    { key: 'shooting', text: 'التسديد' },
-    { key: 'passing', text: 'التمرير' },
-    { key: 'dribbling', text: 'المراوغة' },
-    { key: 'defending', text: 'الدفاع' },
-    { key: 'physicality', text: 'القوة' }
+  private readonly AXIS_NAMES = [
+    { ar: 'السرعة', en: 'Pace' },
+    { ar: 'التسديد', en: 'Shooting' },
+    { ar: 'التمرير', en: 'Passing' },
+    { ar: 'المراوغة', en: 'Dribbling' },
+    { ar: 'الدفاع', en: 'Defending' },
+    { ar: 'القوة', en: 'Physicality' }
   ];
 
+  public readonly hexagonPolygons: string[] = [0.2, 0.4, 0.6, 0.8, 1.0].map((scale) =>
+    this.getHexagonPoints(scale)
+  );
+
   constructor() {
-    this.hexagonPolygons = [0.2, 0.4, 0.6, 0.8, 1.0].map(scale => this.getHexagonPoints(scale));
     this.calculateRadar();
   }
 
@@ -124,7 +141,7 @@ export class RadarChartComponent implements OnChanges {
 
     this.outerPoints = [];
     this.vertexPoints = [];
-    this.labelsInfo = [];
+    this.axesInfo = [];
     const pointsArr: string[] = [];
 
     for (let i = 0; i < 6; i++) {
@@ -134,18 +151,19 @@ export class RadarChartComponent implements OnChanges {
       this.outerPoints.push({ x: outerX, y: outerY });
 
       const valNorm = values[i] / 100;
-      const dataX = this.CENTER_X + (this.RADIUS * valNorm) * Math.cos(angle);
-      const dataY = this.CENTER_Y + (this.RADIUS * valNorm) * Math.sin(angle);
+      const dataX = this.CENTER_X + this.RADIUS * valNorm * Math.cos(angle);
+      const dataY = this.CENTER_Y + this.RADIUS * valNorm * Math.sin(angle);
       this.vertexPoints.push({ x: dataX, y: dataY });
       pointsArr.push(`${dataX},${dataY}`);
 
       const labelRadius = this.RADIUS + 22;
       const labelX = this.CENTER_X + labelRadius * Math.cos(angle);
       const labelY = this.CENTER_Y + labelRadius * Math.sin(angle) + 4;
-      this.labelsInfo.push({
+      this.axesInfo.push({
         x: labelX,
         y: labelY,
-        text: this.LABELS[i].text,
+        ar: this.AXIS_NAMES[i].ar,
+        en: this.AXIS_NAMES[i].en,
         value: values[i]
       });
     }
@@ -157,8 +175,8 @@ export class RadarChartComponent implements OnChanges {
     const points: string[] = [];
     for (let i = 0; i < 6; i++) {
       const angle = (Math.PI / 3) * i - Math.PI / 2;
-      const x = this.CENTER_X + (this.RADIUS * scale) * Math.cos(angle);
-      const y = this.CENTER_Y + (this.RADIUS * scale) * Math.sin(angle);
+      const x = this.CENTER_X + this.RADIUS * scale * Math.cos(angle);
+      const y = this.CENTER_Y + this.RADIUS * scale * Math.sin(angle);
       points.push(`${x},${y}`);
     }
     return points.join(' ');

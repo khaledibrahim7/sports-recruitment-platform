@@ -1,60 +1,65 @@
-<!-- Floating Toggle Button -->
-<button class="ai-fab" type="button" (click)="toggleChat()" [class.active]="isOpen()" [attr.aria-expanded]="isOpen()" aria-label="مساعد التكشيف الذكي">
+<button class="ai-fab" type="button" (click)="toggleChat()" [class.active]="isOpen()" [attr.aria-expanded]="isOpen()" [attr.aria-label]="i18n.pages().aiChat.assistantSubtitle">
   @if (!isOpen()) {
     @if (!avatarError()) {
       <img src="images/kashif-avatar.png"
            (error)="avatarError.set(true)"
-           class="fab-avatar" alt="كاشف" loading="lazy" decoding="async">
+           class="fab-avatar" [alt]="i18n.pages().aiChat.assistantName" loading="lazy" decoding="async">
     } @else {
       <span class="fab-avatar-fallback"><i class="fa-solid fa-robot"></i></span>
     }
-    <span class="fab-label">كاشف AI</span>
+    <span class="fab-label">{{ i18n.pages().aiChat.assistantName }}</span>
   } @else {
     <i class="fa-solid fa-xmark"></i>
-    <span class="fab-close-label">إغلاق</span>
+    <span class="fab-close-label">{{ i18n.isRtl() ? 'إغلاق' : 'Close' }}</span>
   }
   @if (unread() > 0 && !isOpen()) {
     <span class="unread-dot">{{ unread() }}</span>
   }
 </button>
 
-<!-- Chat Panel -->
 @if (isOpen()) {
-  <div class="ai-chat-panel" [class.open]="isOpen()" role="dialog" aria-modal="false" aria-label="محادثة كاشف الذكي">
+  <div class="ai-chat-panel" [class.open]="isOpen()" role="dialog" aria-modal="false" [attr.aria-label]="i18n.pages().aiChat.assistantName">
 
-    <!-- Header -->
     <div class="chat-header">
       <div class="agent-info">
         <div class="agent-avatar">
           @if (!avatarError()) {
             <img src="images/kashif-avatar.png"
                  (error)="avatarError.set(true)"
-                 class="avatar-img" alt="كاشف" loading="lazy" decoding="async">
+                 class="avatar-img" [alt]="i18n.pages().aiChat.assistantName" loading="lazy" decoding="async">
           } @else {
             <i class="fa-solid fa-robot"></i>
           }
           <span class="status-dot"></span>
         </div>
         <div>
-          <div class="agent-name">كاشف</div>
-          <div class="agent-title">مساعد التكشيف الرياضي الذكي</div>
+          <div class="agent-name">{{ i18n.pages().aiChat.assistantName }}</div>
+          <div class="agent-title">{{ i18n.pages().aiChat.assistantSubtitle }}</div>
         </div>
       </div>
-      <!-- New Chat only -->
-      <button type="button" class="new-chat-btn" (click)="newChat()" title="محادثة جديدة" aria-label="بدء محادثة جديدة">
+      <button
+        type="button"
+        class="new-chat-btn"
+        (click)="newChat()"
+        [title]="i18n.isRtl() ? 'محادثة جديدة' : 'New Conversation'"
+        [attr.aria-label]="i18n.isRtl() ? 'بدء محادثة جديدة' : 'Start new conversation'"
+      >
         <i class="fa-solid fa-rotate-right"></i>
-        <span>جديد</span>
+        <span>{{ i18n.isRtl() ? 'جديد' : 'New' }}</span>
       </button>
     </div>
 
-    <!-- Suggestion chips (shown when no messages) -->
     @if (messages().length === 0) {
       <div class="suggestions-panel">
         <div class="greeting">
           <i class="fa-solid fa-hand-wave"></i>
-          مرحباً! أنا <strong>كاشف</strong> — مساعدك الذكي للتكشيف الرياضي.
+          @if (i18n.isRtl()) {
+            مرحباً! أنا <strong>{{ i18n.pages().aiChat.assistantName }}</strong> — {{ i18n.pages().aiChat.assistantSubtitle }}.
+          } @else {
+            Welcome! I am <strong>{{ i18n.pages().aiChat.assistantName }}</strong> — {{ i18n.pages().aiChat.assistantSubtitle }}.
+          }
         </div>
-        <div class="chips-label">اقتراحات سريعة:</div>
+        <div class="chips-label">{{ i18n.isRtl() ? 'اقتراحات سريعة:' : 'Quick inquiries:' }}</div>
         <div class="chips">
           @for (chip of suggestionChips; track $index) {
             <button type="button" class="chip" (click)="sendChip(chip)">{{ chip }}</button>
@@ -63,7 +68,6 @@
       </div>
     }
 
-    <!-- Messages -->
     <div class="messages-area" #messagesArea aria-live="polite">
       @for (msg of messages(); track $index) {
         <div class="message" [class.user]="msg.role === 'user'" [class.agent]="msg.role === 'agent'">
@@ -72,7 +76,7 @@
               @if (!avatarError()) {
                 <img src="images/kashif-avatar.png"
                      (error)="avatarError.set(true)"
-                     class="avatar-img-sm" alt="كاشف" loading="lazy" decoding="async">
+                     class="avatar-img-sm" [alt]="i18n.pages().aiChat.assistantName" loading="lazy" decoding="async">
               } @else {
                 <i class="fa-solid fa-robot"></i>
               }
@@ -80,7 +84,7 @@
           }
           <div class="msg-bubble">
             @if (msg.loading) {
-              <div class="typing-dots" role="status" aria-label="جاري كتابة الرد">
+              <div class="typing-dots" role="status" [attr.aria-label]="i18n.isRtl() ? 'جاري التحليل' : 'Analyzing'">
                 <span></span><span></span><span></span>
               </div>
             } @else {
@@ -92,24 +96,29 @@
       }
     </div>
 
-    <!-- Input Area -->
     <div class="chat-input-area">
       <input
         type="text"
         [(ngModel)]="userInput"
         (keyup.enter)="sendMessage()"
-        placeholder="اكتب سؤالك هنا..."
-        aria-label="اكتب سؤالك لمساعد التكشيف الذكي"
+        [placeholder]="i18n.isRtl() ? 'اكتب استفسارك الفني هنا...' : 'Enter your technical inquiry...'"
+        [attr.aria-label]="i18n.pages().aiChat.assistantSubtitle"
         [disabled]="isLoading()"
         class="chat-input"
-        dir="rtl"
+        [attr.dir]="i18n.isRtl() ? 'rtl' : 'ltr'"
       />
-      <button type="button" class="send-btn" (click)="sendMessage()" [disabled]="!userInput.trim() || isLoading()" aria-label="إرسال الرسالة">
+      <button
+        type="button"
+        class="send-btn"
+        (click)="sendMessage()"
+        [disabled]="!userInput.trim() || isLoading()"
+        [attr.aria-label]="i18n.isRtl() ? 'إرسال' : 'Send'"
+      >
         @if (isLoading()) {
           <i class="fa-solid fa-spinner fa-spin"></i>
         } @else {
           <i class="fa-solid fa-paper-plane"></i>
-          <span class="send-label">إرسال</span>
+          <span class="send-label">{{ i18n.isRtl() ? 'إرسال' : 'Send' }}</span>
         }
       </button>
     </div>

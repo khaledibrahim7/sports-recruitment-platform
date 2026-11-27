@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { PlayerPositionLabels, PublicPlayerProfile, handleImageFallback } from '../../../core/models/models';
 
 @Component({
@@ -9,12 +10,19 @@ import { PlayerPositionLabels, PublicPlayerProfile, handleImageFallback } from '
   imports: [CommonModule],
   template: `
     <div class="mt-4">
-      <h3 class="mb-3 text-gold"><i class="fa-solid fa-bookmark"></i> قائمة اللاعبين المحفوظين للمتابعة</h3>
+      <h3 class="mb-3 text-gold">
+        <i class="fa-solid fa-bookmark"></i>
+        {{ i18n.isRtl() ? 'قائمة اللاعبين المحفوظين للمتابعة' : 'Saved Players Watchlist' }}
+      </h3>
 
       @if (bookmarkedPlayers.length === 0) {
         <div class="text-center py-5 text-muted glass-card">
           <i class="fa-solid fa-bookmark fa-3x mb-2 opacity-50"></i>
-          <p>قائمة المتابعة فارغة حالياً. اضغط على أيقونة الإشارة المرجعية <i class="fa-solid fa-bookmark text-gold"></i> بكروت سوق اللاعبين لحفظهم هنا.</p>
+          <p>
+            {{ i18n.isRtl()
+              ? 'قائمة المتابعة فارغة حالياً. اضغط على أيقونة الحفظ في دليل اللاعبين لإضافتهم هنا.'
+              : 'Your watchlist is currently empty. Use the bookmark icon on player cards to save them here.' }}
+          </p>
         </div>
       } @else {
         <div class="players-grid">
@@ -29,9 +37,10 @@ import { PlayerPositionLabels, PublicPlayerProfile, handleImageFallback } from '
                 />
               </div>
               <h4 class="m-0 text-white">{{ player.fullName }}</h4>
-              <span class="badge badge-player mt-1 mb-2">{{ playerPositionLabels[player.position].ar || player.position }}</span>
+              <span class="badge badge-player mt-1 mb-2">{{ playerPositionLabels[player.position][i18n.lang()] || player.position }}</span>
               <button type="button" (click)="remove.emit(player)" class="btn btn-outline-danger btn-xs w-100 mt-2">
-                <i class="fa-solid fa-trash-can"></i> إزالة من القائمة
+                <i class="fa-solid fa-trash-can"></i>
+                {{ i18n.isRtl() ? 'إزالة من القائمة' : 'Remove from Watchlist' }}
               </button>
             </div>
           }
@@ -45,6 +54,7 @@ export class ProfileWatchlistTabComponent {
   @Input() mediaUrlFn: (url?: string | null) => string = (url) => url || 'default-avatar.png';
   @Output() remove = new EventEmitter<PublicPlayerProfile>();
 
+  public readonly i18n = inject(I18nService);
   public readonly playerPositionLabels = PlayerPositionLabels;
   public readonly onAvatarError = handleImageFallback;
 }

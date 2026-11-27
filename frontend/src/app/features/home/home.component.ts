@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { USER_MESSAGES } from '../../core/config/user-messages.catalog';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/services/player.service';
 import { AcademyService } from '../../core/services/academy.service';
 import { ClubService } from '../../core/services/club.service';
@@ -38,6 +39,7 @@ export class HomeComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  public readonly i18n = inject(I18nService);
   public readonly authService = inject(AuthService);
   private readonly playerService = inject(PlayerService);
   private readonly academyService = inject(AcademyService);
@@ -75,10 +77,11 @@ export class HomeComponent implements OnInit {
   public selectedPlayerName = '';
 
   ngOnInit(): void {
-    this.title.setTitle('الكورة لعبتنا | اكتشاف المواهب الرياضية');
-    this.meta.updateTag({ name: 'description', content: 'منصة تربط لاعبي كرة القدم بالأكاديميات والأندية، مع ملفات فنية وبدنية وفرص معايشة.' });
-    this.meta.updateTag({ property: 'og:title', content: 'الكورة لعبتنا | اكتشاف المواهب الرياضية' });
-    this.meta.updateTag({ property: 'og:description', content: 'اكتشف المواهب وتصفح الملفات الفنية للاعبين.' });
+    const pageMeta = this.i18n.pages().home;
+    this.title.setTitle(pageMeta.pageTitle);
+    this.meta.updateTag({ name: 'description', content: pageMeta.metaDescription });
+    this.meta.updateTag({ property: 'og:title', content: pageMeta.pageTitle });
+    this.meta.updateTag({ property: 'og:description', content: pageMeta.metaDescription });
     if (isPlatformBrowser(this.platformId)) {
       this.loadFeaturedData();
     }

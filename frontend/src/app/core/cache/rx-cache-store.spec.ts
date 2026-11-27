@@ -1,4 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { USER_MESSAGES } from '../config/user-messages.catalog';
+import { I18nService } from '../i18n/i18n.service';
 import { RxCacheStore } from './rx-cache-store';
 import {
   canonicalizeVideoUrl,
@@ -105,5 +108,22 @@ describe('Design Patterns Suite (RxCacheStore, FormValidationRules, ProfileFormM
     academyForm.academyName = 'أكاديمية النيل';
     academyForm.websiteOrPageUrl = 'ftp://invalid.example.com';
     expect(validateAcademyProfileForm(academyForm)).toContain('رابط');
+  });
+
+  it('I18nService switches all per-page messages and USER_MESSAGES between Arabic and English', () => {
+    const i18n = TestBed.inject(I18nService);
+    i18n.setLanguage('ar');
+    expect(i18n.lang()).toBe('ar');
+    expect(i18n.isRtl()).toBeTrue();
+    expect(USER_MESSAGES.AUTH.FORBIDDEN_ACTION).toContain('الصلاحية');
+    expect(i18n.pages().layout.navHome).toBe('الرئيسية');
+
+    i18n.setLanguage('en');
+    expect(i18n.lang()).toBe('en');
+    expect(i18n.isRtl()).toBeFalse();
+    expect(USER_MESSAGES.AUTH.FORBIDDEN_ACTION).toContain('not permitted');
+    expect(i18n.pages().layout.navHome).toBe('Home');
+
+    i18n.setLanguage('ar');
   });
 });

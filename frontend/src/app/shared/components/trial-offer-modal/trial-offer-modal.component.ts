@@ -11,6 +11,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { TrialOfferService } from '../../../core/services/trial-offer.service';
 
 @Component({
@@ -24,13 +25,14 @@ import { TrialOfferService } from '../../../core/services/trial-offer.service';
         <div class="modal-card glass-card p-4" role="dialog" aria-modal="true" aria-labelledby="trial-modal-title" (click)="$event.stopPropagation()">
           <div class="modal-header d-flex justify-content-between align-items-center mb-3">
             <h3 class="m-0" id="trial-modal-title">
-              <i class="fa-solid fa-paper-plane text-primary"></i> إرسال دعوة معايشة / اختبار للاعب
+              <i class="fa-solid fa-paper-plane text-primary"></i>
+              {{ i18n.isRtl() ? 'إرسال دعوة معايشة / اختبار للاعب' : 'Send Trial / Assessment Invitation' }}
             </h3>
-            <button type="button" (click)="onClose()" class="btn-close-modal" aria-label="إغلاق نافذة دعوة المعايشة">&times;</button>
+            <button type="button" (click)="onClose()" class="btn-close-modal" [attr.aria-label]="i18n.isRtl() ? 'إغلاق نافذة دعوة المعايشة' : 'Close trial invitation dialog'">&times;</button>
           </div>
 
           <p class="text-muted text-sm mb-3">
-            اللاعب المستهدف: <strong>{{ playerName }}</strong>
+            {{ i18n.isRtl() ? 'اللاعب المستهدف:' : 'Target Player:' }} <strong>{{ playerName }}</strong>
           </p>
 
           @if (successMessage) {
@@ -47,30 +49,30 @@ import { TrialOfferService } from '../../../core/services/trial-offer.service';
 
           <form (ngSubmit)="sendOffer()">
             <div class="form-group">
-              <label for="trialDateInput">تاريخ المعايشة / الاختبار *</label>
+              <label for="trialDateInput">{{ i18n.isRtl() ? 'تاريخ المعايشة / الاختبار *' : 'Trial / Assessment Date *' }}</label>
               <input id="trialDateInput" type="date" [(ngModel)]="trialDate" name="trialDate" required class="form-control" />
             </div>
 
             <div class="form-group">
-              <label for="trialLocationInput">مكان وشبكة الملاعب (العنوان) *</label>
+              <label for="trialLocationInput">{{ i18n.isRtl() ? 'مكان وشبكة الملاعب (العنوان) *' : 'Venue & Stadium Location *' }}</label>
               <input
                 id="trialLocationInput"
                 type="text"
                 [(ngModel)]="location"
                 name="location"
-                placeholder="مثال: ملاعب النادي - القاهرة - التجمع الخامس"
+                [placeholder]="i18n.isRtl() ? 'مثال: ملاعب النادي - القاهرة - التجمع الخامس' : 'e.g. Club Training Grounds - Cairo'"
                 required
                 class="form-control"
               />
             </div>
 
             <div class="form-group">
-              <label for="trialDetailsInput">تفاصيل ودعوة المتابعة (اختياري)</label>
+              <label for="trialDetailsInput">{{ i18n.isRtl() ? 'تفاصيل ودعوة المتابعة (اختياري)' : 'Additional Instructions (Optional)' }}</label>
               <textarea
                 id="trialDetailsInput"
                 [(ngModel)]="details"
                 name="details"
-                placeholder="أدخل تفاصيل الحضور، وقت الحضور، أو الملاحظات المطلوبة للاعب..."
+                [placeholder]="i18n.isRtl() ? 'أدخل تفاصيل الحضور، وقت الحضور، أو الملاحظات المطلوبة للاعب...' : 'Attendance time, required gear, or notes...'"
                 class="form-control"
               ></textarea>
             </div>
@@ -78,12 +80,12 @@ import { TrialOfferService } from '../../../core/services/trial-offer.service';
             <div class="d-flex gap-2 mt-4">
               <button type="submit" [disabled]="isSubmitting" class="btn btn-primary w-100">
                 @if (isSubmitting) {
-                  <i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...
+                  <i class="fa-solid fa-spinner fa-spin"></i> {{ i18n.isRtl() ? 'جاري الإرسال...' : 'Sending...' }}
                 } @else {
-                  <i class="fa-solid fa-paper-plane"></i> إرسال الدعوة الآن
+                  <i class="fa-solid fa-paper-plane"></i> {{ i18n.isRtl() ? 'إرسال الدعوة الآن' : 'Send Invitation' }}
                 }
               </button>
-              <button type="button" (click)="onClose()" class="btn btn-outline">إلغاء</button>
+              <button type="button" (click)="onClose()" class="btn btn-outline">{{ i18n.isRtl() ? 'إلغاء' : 'Cancel' }}</button>
             </div>
           </form>
         </div>
@@ -135,6 +137,7 @@ export class TrialOfferModalComponent {
 
   private readonly trialOfferService = inject(TrialOfferService);
   private readonly cdr = inject(ChangeDetectorRef);
+  public readonly i18n = inject(I18nService);
   public isSubmitting = false;
   public successMessage = '';
   public errorMessage = '';

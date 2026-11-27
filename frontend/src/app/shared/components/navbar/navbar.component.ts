@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, PLATFORM_ID } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { isPlatformBrowser } from '@angular/common';
-import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, PLATFORM_ID, computed, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { VisitorService } from '../../../core/services/visitor.service';
-
 import { NotificationsDropdownComponent } from '../notifications-dropdown/notifications-dropdown.component';
 
 @Component({
@@ -17,12 +16,15 @@ import { NotificationsDropdownComponent } from '../notifications-dropdown/notifi
 })
 export class NavbarComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
+  public readonly i18n = inject(I18nService);
   public readonly authService = inject(AuthService);
   private readonly visitorService = inject(VisitorService);
   private readonly router = inject(Router);
-  public isLoggedIn = computed(() => this.authService.isLoggedIn());
-  public currentUser = computed(() => this.authService.currentUserSignal());
-  public visitorCount = computed(() => this.visitorService.visitorCountSignal());
+
+  public readonly t = computed(() => this.i18n.pages().layout);
+  public readonly isLoggedIn = computed(() => this.authService.isLoggedIn());
+  public readonly currentUser = computed(() => this.authService.currentUserSignal());
+  public readonly visitorCount = computed(() => this.visitorService.visitorCountSignal());
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -33,16 +35,25 @@ export class NavbarComponent implements OnInit {
     });
   }
 
+  public toggleLanguage(): void {
+    this.i18n.toggleLanguage();
+  }
+
   public getRoleLabel(role: string | undefined): string {
     if (!role) return '';
+    const labels = this.t();
     switch (role) {
       case 'PLAYER':
-      case 'ROLE_PLAYER': return 'لاعب';
+      case 'ROLE_PLAYER':
+        return labels.rolePlayer;
       case 'ACADEMY':
-      case 'ROLE_ACADEMY': return 'أكاديمية';
+      case 'ROLE_ACADEMY':
+        return labels.roleAcademy;
       case 'CLUB':
-      case 'ROLE_CLUB': return 'نادي';
-      default: return 'مستخدم';
+      case 'ROLE_CLUB':
+        return labels.roleClub;
+      default:
+        return labels.roleUser;
     }
   }
 
@@ -50,12 +61,16 @@ export class NavbarComponent implements OnInit {
     if (!role) return '';
     switch (role) {
       case 'PLAYER':
-      case 'ROLE_PLAYER': return 'badge-player';
+      case 'ROLE_PLAYER':
+        return 'badge-player';
       case 'ACADEMY':
-      case 'ROLE_ACADEMY': return 'badge-academy';
+      case 'ROLE_ACADEMY':
+        return 'badge-academy';
       case 'CLUB':
-      case 'ROLE_CLUB': return 'badge-club';
-      default: return '';
+      case 'ROLE_CLUB':
+        return 'badge-club';
+      default:
+        return '';
     }
   }
 

@@ -11,6 +11,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { APP_CONFIG } from '../../../core/config/app-config';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { AcademyService } from '../../../core/services/academy.service';
 import { ToastService } from '../../../core/services/toast.service';
 import {
@@ -18,9 +19,6 @@ import {
   resolveLoadErrorMessage,
   resolvePlatformImageUrl
 } from '../../../core/models/models';
-
-const ACADEMY_LOAD_ERROR = USER_MESSAGES.CATALOG.ACADEMIES_UNAVAILABLE;
-const ACADEMY_EMPTY_RESPONSE_ERROR = USER_MESSAGES.CATALOG.ACADEMIES_UNAVAILABLE;
 
 @Component({
   selector: 'app-academy-list',
@@ -35,6 +33,7 @@ export class AcademyListComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  public readonly i18n = inject(I18nService);
   private readonly config = inject(APP_CONFIG);
   private readonly toastService = inject(ToastService);
   private readonly academyService = inject(AcademyService);
@@ -48,8 +47,9 @@ export class AcademyListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.title.setTitle('الأكاديميات الرياضية المسجلة | الكورة لعبتنا');
-    this.meta.updateTag({ name: 'description', content: 'تصفح ملفات الأكاديميات الرياضية وبرامجها التدريبية المسجلة على المنصة.' });
+    const pageMeta = this.i18n.pages().academies;
+    this.title.setTitle(pageMeta.pageTitle);
+    this.meta.updateTag({ name: 'description', content: pageMeta.metaDescription });
     if (!isPlatformBrowser(this.platformId)) return;
     this.loadAcademies();
   }
@@ -66,7 +66,7 @@ export class AcademyListComponent implements OnInit {
           this.academies = res.data;
         } else {
           this.academies = [];
-          this.loadError = ACADEMY_EMPTY_RESPONSE_ERROR;
+          this.loadError = USER_MESSAGES.CATALOG.ACADEMIES_UNAVAILABLE;
           this.toastService.error(this.loadError);
         }
         this.cdr.markForCheck();
@@ -74,7 +74,7 @@ export class AcademyListComponent implements OnInit {
       error: (err) => {
         this.isLoading = false;
         this.academies = [];
-        this.loadError = resolveLoadErrorMessage(err, ACADEMY_LOAD_ERROR);
+        this.loadError = resolveLoadErrorMessage(err, USER_MESSAGES.CATALOG.ACADEMIES_UNAVAILABLE);
         this.toastService.error(this.loadError);
         this.cdr.markForCheck();
       }

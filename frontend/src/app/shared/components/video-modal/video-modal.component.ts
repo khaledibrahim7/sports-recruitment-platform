@@ -13,6 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 export type VideoSourceType = 'youtube' | 'drive' | 'vimeo' | 'direct' | 'hosted' | 'unknown';
 
@@ -169,6 +170,7 @@ export class VideoModalComponent implements OnChanges {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly http = inject(HttpClient);
   private readonly cdr = inject(ChangeDetectorRef);
+  public readonly i18n = inject(I18nService);
 
   public onPosterThumbError(event: Event): void {
     const img = event.target as HTMLImageElement | null;
@@ -286,11 +288,12 @@ export class VideoModalComponent implements OnChanges {
 
   private toVideoItem(url: string, idx: number): VideoItem {
     const parsed = parseSupportedVideoUrl(url);
+    const clipPrefix = this.i18n.isRtl() ? 'مقطع' : 'Clip';
     return {
       rawUrl: url,
       youtubeId: parsed?.youtubeId ?? null,
       thumbnailUrl: parsed?.thumbnailUrl ?? null,
-      label: `مقطع ${idx}`,
+      label: `${clipPrefix} ${idx}`,
       type: parsed?.type ?? 'unknown',
       embedUrl: parsed?.embedUrl ?? null
     };

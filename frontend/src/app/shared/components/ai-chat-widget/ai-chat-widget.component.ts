@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal, ElementRef, ViewChild, Afte
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { AiAgentService } from '../../../core/services/ai-agent.service';
 
 interface ChatMessage {
@@ -23,6 +24,7 @@ export class AiChatWidgetComponent implements AfterViewChecked {
   @ViewChild('messagesArea') messagesArea!: ElementRef;
 
   private readonly aiService = inject(AiAgentService);
+  public readonly i18n = inject(I18nService);
 
   isOpen      = signal(false);
   isLoading   = signal(false);
@@ -32,13 +34,9 @@ export class AiChatWidgetComponent implements AfterViewChecked {
 
   userInput = '';
 
-  readonly suggestionChips = [
-    'من هو أفضل مهاجم متاح؟',
-    'رشح لي لاعب جناح أيسر',
-    'حلل لي أداء اللاعبين',
-    'ما هي معايير التكشيف المثلى؟',
-    'ما عدد اللاعبين المسجلين؟',
-  ];
+  public get suggestionChips(): readonly string[] {
+    return this.i18n.pages().aiChat.suggestionChips;
+  }
 
   @HostListener('document:keydown.escape')
   public handleEscape(): void {

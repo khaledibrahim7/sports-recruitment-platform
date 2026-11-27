@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayerService } from '../../../core/services/player.service';
 import { AcademyService } from '../../../core/services/academy.service';
@@ -54,6 +55,7 @@ import { ProfileMediaUploadFacade } from './profile-media-upload.facade';
 })
 export class ProfileEditorComponent implements OnInit {
   private readonly title = inject(Title);
+  public readonly i18n = inject(I18nService);
   public readonly authService = inject(AuthService);
   private readonly playerService = inject(PlayerService);
   private readonly academyService = inject(AcademyService);
@@ -95,7 +97,7 @@ export class ProfileEditorComponent implements OnInit {
   public readonly MAX_VIDEOS = 3;
 
   ngOnInit(): void {
-    this.title.setTitle('لوحة التحكم والملف الشخصي | الكورة لعبتنا');
+    this.title.setTitle(this.i18n.pages().profile.pageTitle);
     this.loadProfile();
   }
 

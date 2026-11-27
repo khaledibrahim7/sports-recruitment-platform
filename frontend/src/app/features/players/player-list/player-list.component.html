@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="page-header">
       <div>
-        <span class="badge badge-player mb-2"><i class="fa-solid fa-chart-pie"></i> قاعدة بيانات التكشيف</span>
+        <span class="badge badge-player mb-2"><i class="fa-solid fa-chart-pie"></i> {{ i18n.isRtl() ? 'سجل التكشيف الرسمي' : 'Official Scouting Registry' }}</span>
         <h1>السجلات الفنية للاعبين</h1>
         <p>تصفية وتحليل القياسات البدنية والمقاطع التكتيكية للاعبين المسجلين في المنظومة</p>
       </div>
@@ -22,7 +22,7 @@
           <select [(ngModel)]="selectedPosition" (change)="onFilterChange()" class="form-select">
             <option value="">كافة المراكز</option>
             @for (pos of playerPositions; track pos) {
-              <option [value]="pos">{{ playerPositionLabels[pos].ar }}</option>
+              <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
             }
           </select>
         </div>
@@ -80,12 +80,12 @@
           <h3 class="empty-title">لا يوجد لاعبون في هذا المركز</h3>
           <div class="empty-filter-tag">
             <i class="fa-solid fa-crosshairs"></i>
-            {{ playerPositionLabels[selectedPosition].ar }}
+            {{ playerPositionLabels[selectedPosition][i18n.lang()] }}
           </div>
           <p class="empty-desc">
             لا يوجد لاعبون مسجّلون في مركز
-            <strong>{{ playerPositionLabels[selectedPosition].ar }}</strong>
-            حتى الآن في قاعدة البيانات.
+            <strong>{{ playerPositionLabels[selectedPosition][i18n.lang()] }}</strong>
+            حتى الآن في السجل الرسمي.
           </p>
         } @else if (searchQuery && !selectedPosition) {
           <h3 class="empty-title">لا يوجد لاعب بهذا الاسم</h3>
@@ -103,7 +103,7 @@
           <div class="empty-filters-combined">
             <div class="empty-filter-tag">
               <i class="fa-solid fa-crosshairs"></i>
-              {{ playerPositionLabels[selectedPosition].ar }}
+              {{ playerPositionLabels[selectedPosition][i18n.lang()] }}
             </div>
             <span class="empty-plus">+</span>
             <div class="empty-filter-tag">
@@ -113,7 +113,7 @@
           </div>
           <p class="empty-desc">
             لا يوجد لاعب يجمع بين مركز
-            <strong>{{ playerPositionLabels[selectedPosition].ar }}</strong>
+            <strong>{{ playerPositionLabels[selectedPosition][i18n.lang()] }}</strong>
             واسم <strong>"{{ searchQuery }}"</strong>.
           </p>
         } @else if (age) {
@@ -158,12 +158,12 @@
             <div class="card-badge d-flex justify-content-between align-items-center w-100 px-3 pt-2">
               <div class="d-flex flex-wrap gap-1 align-items-center">
                 <span class="badge badge-player">
-                  {{ playerPositionLabels[player.position].ar || player.position }}
+                  {{ playerPositionLabels[player.position][i18n.lang()] || player.position }}
                 </span>
                 @if (player.secondaryPositions && player.secondaryPositions.length > 0) {
                   @for (secPos of player.secondaryPositions; track secPos) {
                     <span class="badge badge-academy" title="مركز ثانوي">
-                      {{ playerPositionLabels[secPos].ar }}
+                      {{ playerPositionLabels[secPos][i18n.lang()] }}
                     </span>
                   }
                 }
@@ -210,7 +210,7 @@
               </div>
             </div>
 
-            <p class="player-bio">{{ player.bio || 'سجل بدني وفني مسجل في قاعدة بيانات التكشيف.' }}</p>
+            <p class="player-bio">{{ player.bio || (i18n.isRtl() ? 'سجل بدني وفني موثق في منظومة التكشيف.' : 'Verified physical and technical record on the scouting platform.') }}</p>
 
             <div class="card-footer w-100 d-flex flex-column gap-2 mt-auto">
               <div class="d-flex gap-2">

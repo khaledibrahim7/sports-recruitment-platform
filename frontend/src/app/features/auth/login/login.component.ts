@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { AuthService } from '../../../core/services/auth.service';
 import {
   isValidEmailAddress,
@@ -19,6 +20,7 @@ import {
 })
 export class LoginComponent implements OnInit {
   private readonly title = inject(Title);
+  public readonly i18n = inject(I18nService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -30,7 +32,7 @@ export class LoginComponent implements OnInit {
   private readonly returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
 
   ngOnInit(): void {
-    this.title.setTitle('تسجيل الدخول | الكورة لعبتنا');
+    this.title.setTitle(this.i18n.pages().auth.loginPageTitle);
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/profile']);
     }

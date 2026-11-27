@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { PlayerPosition, PlayerPositionLabels, handleImageFallback } from '../../../core/models/models';
 import { RadarChartComponent } from '../../../shared/components/radar-chart/radar-chart.component';
 
@@ -54,6 +55,7 @@ export class ProfilePlayerFormComponent {
   @Output() addVideo = new EventEmitter<void>();
   @Output() removeVideo = new EventEmitter<number>();
 
+  public readonly i18n = inject(I18nService);
   public readonly playerPositions = Object.keys(PlayerPositionLabels) as PlayerPosition[];
   public readonly playerPositionLabels = PlayerPositionLabels;
   public readonly onAvatarError = handleImageFallback;

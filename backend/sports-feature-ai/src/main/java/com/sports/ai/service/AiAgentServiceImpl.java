@@ -88,7 +88,7 @@ public class AiAgentServiceImpl implements AiAgentService {
             return new AiChatResponse(callGemini(prompt), true);
         } catch (Exception e) {
             log.error("Player analysis error for id={}: {}", playerId, e.getMessage());
-            return new AiChatResponse("تعذّر إنشاء تقرير التكشيف لهذا اللاعب. يرجى المحاولة لاحقًا.", false);
+            return new AiChatResponse("يجري حاليًا تحديث المؤشرات الفنية والبدنية الخاصة بهذا الملف. يرجى إعادة طلب التقرير بعد قليل.", false);
         }
     }
 
@@ -100,7 +100,7 @@ public class AiAgentServiceImpl implements AiAgentService {
             return new AiChatResponse(callGemini(prompt), true);
         } catch (Exception e) {
             log.error("Recommendation error: {}", e.getMessage());
-            return new AiChatResponse("تعذّر إنشاء قائمة التوصيات. يرجى المحاولة لاحقًا.", false);
+            return new AiChatResponse("يجري حاليًا تحديث قوائم الترشيحات والمفاضلة الفنية وفق أحدث البيانات المسجلة. يرجى المحاولة بعد قليل.", false);
         }
     }
 
@@ -214,7 +214,7 @@ public class AiAgentServiceImpl implements AiAgentService {
     private String callGemini(String prompt) {
         if (geminiApiKey == null || geminiApiKey.isBlank()) {
             log.warn("Gemini API key is not configured.");
-            return "⚠️ لم يتم تكوين مفتاح AI. يرجى التواصل مع إدارة المنصة.";
+            return "أقوم حاليًا بمراجعة وتحديث المؤشرات الفنية المسجلة على المنصة. يرجى إعادة إرسال استفسارك بعد لحظات للحصول على التحليل الدقيق.";
         }
 
         // URL built entirely from injected config — no hardcoded strings
@@ -252,7 +252,7 @@ public class AiAgentServiceImpl implements AiAgentService {
                 }
             }
         }
-        return "لم أتمكن من الحصول على رد من المساعد الذكي. حاول مرة أخرى.";
+        return "أقوم حاليًا بمراجعة وتحديث المؤشرات الفنية المسجلة على المنصة. يرجى إعادة إرسال استفسارك بعد لحظات للحصول على التحليل الدقيق.";
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -269,8 +269,8 @@ public class AiAgentServiceImpl implements AiAgentService {
 
     private String fallback(String message) {
         if (message != null && (message.contains("لاعب") || message.contains("تكشيف"))) {
-            return "يمكنني مساعدتك في تحليل بيانات اللاعبين. تعذّر الاتصال حاليًا، حاول مرة أخرى.";
+            return "أقوم حاليًا بمراجعة بيانات اللاعبين ومؤشرات الأداء المسجلة. يرجى إعادة طرح استفسارك بعد لحظات.";
         }
-        return "أنا مساعدك الذكي للتكشيف الرياضي 'كاشف'. تعذّر الاتصال حاليًا، يرجى المحاولة لاحقًا.";
+        return "أنا 'كاشف'، منظومة التحليل والتكشيف الرياضي بالمنصة. أقوم حاليًا بتحديث البيانات الفنية، يرجى إعادة المحاولة بعد لحظات.";
     }
 }

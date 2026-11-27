@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, PLATFORM
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { PlayerService } from '../../../core/services/player.service';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import {
   CompetitionLevelLabels,
   PlayerPositionLabels,
@@ -47,7 +48,7 @@ export class PlayerPublicProfileComponent implements OnInit {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isSafeInteger(id) || id <= 0) {
       this.isLoading = false;
-      this.loadError = 'رابط ملف اللاعب غير صالح.';
+      this.loadError = USER_MESSAGES.CATALOG.PLAYER_PROFILE_INVALID_LINK;
       this.cdr.markForCheck();
       return;
     }
@@ -57,7 +58,7 @@ export class PlayerPublicProfileComponent implements OnInit {
       next: response => {
         this.isLoading = false;
         if (!response.success || !response.data) {
-          this.loadError = 'لم يتم العثور على ملف اللاعب.';
+          this.loadError = USER_MESSAGES.CATALOG.PLAYER_PROFILE_NOT_FOUND;
           this.cdr.markForCheck();
           return;
         }
@@ -76,7 +77,7 @@ export class PlayerPublicProfileComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.loadError = 'تعذر تحميل ملف اللاعب. حاول مرة أخرى.';
+        this.loadError = USER_MESSAGES.CATALOG.PLAYER_PROFILE_UNAVAILABLE;
         this.cdr.markForCheck();
       }
     });

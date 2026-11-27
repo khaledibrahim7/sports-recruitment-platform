@@ -10,6 +10,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { APP_CONFIG } from '../../../core/config/app-config';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AcademyService } from '../../../core/services/academy.service';
 import { ToastService } from '../../../core/services/toast.service';
 import {
@@ -18,8 +19,8 @@ import {
   resolvePlatformImageUrl
 } from '../../../core/models/models';
 
-const ACADEMY_LOAD_ERROR = 'حدث خطأ أثناء تحميل قائمة الأكاديميات. حاول مرة أخرى.';
-const ACADEMY_EMPTY_RESPONSE_ERROR = 'تعذر تحميل قائمة الأكاديميات. حاول مرة أخرى.';
+const ACADEMY_LOAD_ERROR = USER_MESSAGES.CATALOG.ACADEMIES_UNAVAILABLE;
+const ACADEMY_EMPTY_RESPONSE_ERROR = USER_MESSAGES.CATALOG.ACADEMIES_UNAVAILABLE;
 
 @Component({
   selector: 'app-academy-list',

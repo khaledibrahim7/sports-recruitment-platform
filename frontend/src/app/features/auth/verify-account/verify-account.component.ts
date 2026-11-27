@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -32,7 +33,7 @@ export class VerifyAccountComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
-  message = 'جارٍ التحقق من الرابط...';
+  message: string = USER_MESSAGES.AUTH.VERIFY_CHECKING;
   finished = false;
   canResend = false;
   resending = false;
@@ -49,7 +50,7 @@ export class VerifyAccountComponent implements OnInit {
       replaceUrl: true
     });
     if (!token) {
-      this.message = 'أدخل بريد الحساب لإعادة إرسال رابط التأكيد.';
+      this.message = USER_MESSAGES.AUTH.VERIFY_PROMPT_EMAIL;
       this.finished = true;
       this.canResend = true;
       return;
@@ -57,12 +58,12 @@ export class VerifyAccountComponent implements OnInit {
     this.auth.verifyAccount(token, kind).subscribe({
       next: () => {
         this.message = kind === 'guardian'
-          ? 'تم تأكيد موافقة ولي الأمر. يمكن تسجيل الدخول بعد تأكيد بريد اللاعب أيضًا.'
-          : 'تم تأكيد البريد. حساب المؤسسة ينتظر مراجعة الإدارة إن كان هذا حساب نادي أو أكاديمية.';
+          ? USER_MESSAGES.AUTH.VERIFY_GUARDIAN_SUCCESS
+          : USER_MESSAGES.AUTH.VERIFY_EMAIL_SUCCESS;
         this.finished = true;
       },
       error: () => {
-        this.message = 'الرابط غير صالح أو مستخدم من قبل أو انتهت صلاحيته. اطلب رابط تأكيد جديدًا.';
+        this.message = USER_MESSAGES.AUTH.VERIFY_LINK_EXPIRED;
         this.finished = true;
         this.canResend = true;
       }
@@ -73,11 +74,11 @@ export class VerifyAccountComponent implements OnInit {
     this.resending = true;
     this.auth.resendVerification(this.email).subscribe({
       next: () => {
-        this.message = 'إذا كان الحساب يحتاج تأكيدًا، سنرسل رابطًا جديدًا عند انتهاء مهلة الإرسال.';
+        this.message = USER_MESSAGES.AUTH.VERIFY_RESEND_ACCEPTED;
         this.resending = false;
       },
       error: () => {
-        this.message = 'تعذر إرسال الطلب الآن. حاول مرة أخرى لاحقًا.';
+        this.message = USER_MESSAGES.AUTH.VERIFY_RESEND_BUSY;
         this.resending = false;
       }
     });

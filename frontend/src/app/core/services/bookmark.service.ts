@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, tap, throwError } from 'rxjs';
+import { USER_MESSAGES } from '../config/user-messages.catalog';
 import { ApiResponse, PublicPlayerProfile } from '../models/models';
 
 @Injectable({
@@ -28,7 +29,7 @@ export class BookmarkService {
         }
       }),
       catchError(error => {
-        this.actionErrorSignal.set('تعذر تحديث قائمة المتابعة. تحقق من الاتصال وحاول مرة أخرى.');
+        this.actionErrorSignal.set(USER_MESSAGES.PROFILE.WATCHLIST_LOAD_UNAVAILABLE);
         return throwError(() => error);
       })
     );
@@ -46,7 +47,7 @@ export class BookmarkService {
           this.bookmarkedIdsSignal.set(res.data);
         }
       },
-      error: () => this.loadErrorSignal.set('تعذر تحميل حالة قائمة المتابعة. حاول تحديث الصفحة.')
+      error: () => this.loadErrorSignal.set(USER_MESSAGES.PROFILE.WATCHLIST_LOAD_UNAVAILABLE)
     });
   }
 

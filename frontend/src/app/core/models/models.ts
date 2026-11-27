@@ -52,11 +52,8 @@ export function resolvePlatformImageUrl(value?: string | null, apiBaseUrl = ''):
   return `${apiBaseUrl}/api/v1/profile-media/images?key=${encodeURIComponent(key)}`;
 }
 
-export function resolveLoadErrorMessage(error: unknown, fallbackMessage: string): string {
-  const status = (error as { status?: number } | null)?.status;
-  return status === 0
-    ? 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.'
-    : fallbackMessage;
+export function resolveLoadErrorMessage(_error: unknown, fallbackMessage: string): string {
+  return fallbackMessage;
 }
 
 export interface User {

@@ -2,10 +2,10 @@ package com.sports.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sports.common.dto.ErrorResponse;
+import com.sports.common.exception.ApiErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -19,17 +19,19 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException)
-            throws IOException, ServletException {
-        
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+    public void commence(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            AuthenticationException authException) throws IOException, ServletException {
+        ApiErrorCode code = ApiErrorCode.UNAUTHORIZED;
+        response.setStatus(code.getStatusValue());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
         ErrorResponse errorResponse = ErrorResponse.of(
-                HttpStatus.UNAUTHORIZED.value(),
-                "UNAUTHORIZED_ACCESS",
-                "عفواً، يتطلب الوصول إلى هذا العنصر تسجيل الدخول أولاً.",
-                request.getRequestURI()
+                code.getStatusValue(),
+                code.getCode(),
+                code.getDefaultMessage(),
+                null
         );
 
         response.getWriter().write(objectMapper.writeValueAsString(errorResponse));

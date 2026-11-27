@@ -45,7 +45,7 @@ public class AcademyProfileController {
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestBody AcademyProfileUpdateRequest request) {
         AcademyProfileDto updated = academyProfileService.createOrUpdateProfile(userPrincipal.getId(), request);
-        return ResponseEntity.ok(ApiResponse.ok("Academy profile updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.ok("تم تحديث بيانات الأكاديمية بنجاح.", updated));
     }
 
     @GetMapping("/me")

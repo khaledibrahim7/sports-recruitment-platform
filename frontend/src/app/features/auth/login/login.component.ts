@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AuthService } from '../../../core/services/auth.service';
 import {
   isValidEmailAddress,
@@ -38,15 +39,15 @@ export class LoginComponent implements OnInit {
   public onSubmit(): void {
     const normalizedEmail = this.email.trim().toLowerCase();
     if (!normalizedEmail || !this.password) {
-      this.errorMessage = 'يرجى كتابة البريد الإلكتروني وكلمة المرور';
+      this.errorMessage = USER_MESSAGES.AUTH.REQUIRED_CREDENTIALS;
       return;
     }
     if (!isValidEmailAddress(normalizedEmail)) {
-      this.errorMessage = 'يرجى إدخال بريد إلكتروني صحيح.';
+      this.errorMessage = USER_MESSAGES.AUTH.INVALID_EMAIL;
       return;
     }
     if (!isWithinUtf8ByteLimit(this.password)) {
-      this.errorMessage = 'كلمة المرور لا يمكن أن تتجاوز 72 بايت.';
+      this.errorMessage = USER_MESSAGES.AUTH.LOGIN_REJECTED;
       return;
     }
 
@@ -61,10 +62,10 @@ export class LoginComponent implements OnInit {
           this.router.navigateByUrl(this.returnUrl);
         }
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'بيانات الدخول غير صحيحة، يرجى المحاولة مجدداً.';
-        this.requiresVerification = err.status === 403 && err.error?.errorCode === 'ACCOUNT_PENDING';
+        this.requiresVerification = true;
+        this.errorMessage = USER_MESSAGES.AUTH.LOGIN_REJECTED;
       }
     });
   }

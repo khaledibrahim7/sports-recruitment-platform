@@ -12,6 +12,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
+import { USER_MESSAGES } from '../../core/config/user-messages.catalog';
 import { PlayerService } from '../../core/services/player.service';
 import { AcademyService } from '../../core/services/academy.service';
 import { ClubService } from '../../core/services/club.service';
@@ -139,7 +140,7 @@ export class HomeComponent implements OnInit {
       }
 
       if (hasFailure) {
-        this.featuredLoadError = 'تعذر تحميل بعض بيانات المنصة. تحقق من الاتصال ثم أعد المحاولة.';
+        this.featuredLoadError = USER_MESSAGES.CATALOG.HOME_PARTIAL_REFRESH;
       }
       this.isLoadingFeatured = false;
       this.cdr.markForCheck();

@@ -104,6 +104,6 @@ describe('Design Patterns Suite (RxCacheStore, FormValidationRules, ProfileFormM
     const academyForm = createDefaultAcademyForm();
     academyForm.academyName = 'أكاديمية النيل';
     academyForm.websiteOrPageUrl = 'ftp://invalid.example.com';
-    expect(validateAcademyProfileForm(academyForm)).toContain('https://');
+    expect(validateAcademyProfileForm(academyForm)).toContain('رابط');
   });
 });

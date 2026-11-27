@@ -1,7 +1,6 @@
 package com.sports.web.config;
 
 import com.sports.common.dto.ErrorResponse;
-import com.sports.common.dto.ErrorResponse.FieldErrorDetail;
 import com.sports.common.exception.ApiErrorCode;
 import com.sports.common.exception.DomainException;
 import com.sports.common.exception.DuplicateResourceException;
@@ -17,20 +16,20 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Centralized REST exception translator applying the Error Catalog & Factory Method pattern.
+ * Enforces government-grade zero information disclosure: internal exception messages,
+ * DTO field schemas, stack traces, entity names, and third-party dependencies are never
+ * exposed in HTTP responses.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -39,28 +38,26 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        List<FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(this::toFieldErrorDetail)
-                .toList();
-        return buildResponse(ApiErrorCode.VALIDATION_FAILED, ApiErrorCode.VALIDATION_FAILED.getDefaultMessage(), errors);
+        log.log(Level.FINE, "DTO validation failed", ex);
+        return buildResponse(ApiErrorCode.VALIDATION_FAILED);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolations(ConstraintViolationException ex) {
-        List<FieldErrorDetail> errors = ex.getConstraintViolations().stream()
-                .map(v -> new FieldErrorDetail(v.getPropertyPath().toString(), null, v.getMessage()))
-                .toList();
-        return buildResponse(ApiErrorCode.VALIDATION_FAILED, ApiErrorCode.VALIDATION_FAILED.getDefaultMessage(), errors);
+        log.log(Level.FINE, "Constraint validation failed", ex);
+        return buildResponse(ApiErrorCode.VALIDATION_FAILED);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleInvalidInput(IllegalArgumentException ex) {
-        return buildResponse(ApiErrorCode.INVALID_REQUEST, ex.getMessage());
+        log.log(Level.FINE, "Rejected invalid request input", ex);
+        return buildResponse(ApiErrorCode.INVALID_REQUEST);
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(EntityNotFoundException ex) {
-        return buildResponse(ApiErrorCode.RESOURCE_NOT_FOUND, ex.getMessage());
+        log.log(Level.FINE, "Requested resource not found", ex);
+        return buildResponse(ApiErrorCode.RESOURCE_NOT_FOUND);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
@@ -70,7 +67,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateResourceException ex) {
-        return buildResponse(ApiErrorCode.DUPLICATE_RESOURCE, ex.getMessage());
+        log.log(Level.FINE, "Duplicate resource conflict", ex);
+        return buildResponse(ApiErrorCode.DUPLICATE_RESOURCE);
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -100,60 +98,55 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ErrorResponseException.class)
     public ResponseEntity<ErrorResponse> handleErrorResponseException(ErrorResponseException ex) {
         HttpStatusCode statusCode = ex.getStatusCode();
-        HttpStatus resolved = HttpStatus.resolve(statusCode.value());
-        String code = resolved != null ? resolved.name() : "HTTP_" + statusCode.value();
-        String detail = resolveErrorDetail(ex);
-        ErrorResponse response = new ErrorResponse(statusCode.value(), code, detail, null);
+        ApiErrorCode mappedCode = mapStatusToErrorCode(statusCode.value());
+        ErrorResponse response = new ErrorResponse(
+                statusCode.value(),
+                mappedCode.getCode(),
+                mappedCode.getDefaultMessage(),
+                null
+        );
         return ResponseEntity.status(statusCode).body(response);
     }
 
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ErrorResponse> handleDomainException(DomainException ex) {
-        return buildResponse(ApiErrorCode.DOMAIN_RULE_VIOLATION, ex.getMessage());
+        log.log(Level.FINE, "Domain rule violation", ex);
+        return buildResponse(ApiErrorCode.DOMAIN_RULE_VIOLATION);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
-        log.log(Level.SEVERE, "Unhandled server error", ex);
+        log.log(Level.SEVERE, "Unhandled internal exception", ex);
         return buildResponse(ApiErrorCode.INTERNAL_SERVER_ERROR);
-    }
-
-    private FieldErrorDetail toFieldErrorDetail(FieldError error) {
-        return new FieldErrorDetail(error.getField(), error.getRejectedValue(), error.getDefaultMessage());
     }
 
     private boolean isAnonymousOrUnauthenticated(Authentication auth) {
         return auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken;
     }
 
-    private String resolveErrorDetail(ErrorResponseException ex) {
-        if (ex instanceof ResponseStatusException rse && rse.getReason() != null) {
-            return rse.getReason();
+    private ApiErrorCode mapStatusToErrorCode(int statusValue) {
+        HttpStatus resolved = HttpStatus.resolve(statusValue);
+        if (resolved == null) {
+            return ApiErrorCode.INTERNAL_SERVER_ERROR;
         }
-        String bodyDetail = ex.getBody().getDetail();
-        return bodyDetail != null ? bodyDetail : "Request could not be processed";
+        return switch (resolved) {
+            case BAD_REQUEST -> ApiErrorCode.INVALID_REQUEST;
+            case UNAUTHORIZED -> ApiErrorCode.UNAUTHORIZED;
+            case FORBIDDEN -> ApiErrorCode.FORBIDDEN;
+            case NOT_FOUND -> ApiErrorCode.RESOURCE_NOT_FOUND;
+            case CONFLICT -> ApiErrorCode.DUPLICATE_RESOURCE;
+            default -> resolved.is4xxClientError()
+                    ? ApiErrorCode.INVALID_REQUEST
+                    : ApiErrorCode.INTERNAL_SERVER_ERROR;
+        };
     }
 
     private ResponseEntity<ErrorResponse> buildResponse(ApiErrorCode errorCode) {
-        return buildResponse(errorCode, errorCode.getDefaultMessage(), null);
-    }
-
-    private ResponseEntity<ErrorResponse> buildResponse(ApiErrorCode errorCode, String customMessage) {
-        String message = (customMessage != null && !customMessage.isBlank())
-                ? customMessage
-                : errorCode.getDefaultMessage();
-        return buildResponse(errorCode, message, null);
-    }
-
-    private ResponseEntity<ErrorResponse> buildResponse(
-            ApiErrorCode errorCode,
-            String message,
-            List<FieldErrorDetail> fieldErrors) {
         ErrorResponse body = new ErrorResponse(
                 errorCode.getStatusValue(),
                 errorCode.getCode(),
-                message,
-                fieldErrors
+                errorCode.getDefaultMessage(),
+                null
         );
         return ResponseEntity.status(errorCode.getHttpStatus()).body(body);
     }

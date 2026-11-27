@@ -28,7 +28,7 @@ import java.util.List;
 @RequestMapping("/api/v1/auth")
 @Tag(name = "Authentication & Accounts", description = "Authentication and registration endpoints")
 public class AuthController {
-    private static final String REGISTRATION_MESSAGE = "If this address can be registered, confirmation instructions will be sent.";
+    private static final String REGISTRATION_MESSAGE = "تم استلام طلب التسجيل. في حال استيفاء الشروط سيتم إرسال تعليمات التفعيل إلى البريد الإلكتروني المسجل.";
     private final AuthService authService;
     private final RegistrationWorkflowService registrationWorkflow;
     private final AccountVerificationService verificationService;
@@ -67,19 +67,19 @@ public class AuthController {
     @PostMapping("/resend-verification")
     public ResponseEntity<ApiResponse<Void>> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
         verificationService.resend(request.email());
-        return ResponseEntity.ok(ApiResponse.ok("If the account needs confirmation, a new link will be sent when the cooldown allows it.", null));
+        return ResponseEntity.ok(ApiResponse.ok("تم استلام طلبك. في حال كان الحساب بحاجة إلى تفعيل سيتم إرسال رابط جديد.", null));
     }
 
     @PostMapping("/verify-email")
     public ResponseEntity<ApiResponse<Void>> verifyEmail(@Valid @RequestBody VerificationRequest request) {
         verificationService.verify(request.token(), VerificationToken.Type.EMAIL);
-        return ResponseEntity.ok(ApiResponse.ok("Email verified. You can now sign in when any required approvals are complete.", null));
+        return ResponseEntity.ok(ApiResponse.ok("تم تفعيل البريد الإلكتروني بنجاح.", null));
     }
 
     @PostMapping("/verify-guardian")
     public ResponseEntity<ApiResponse<Void>> verifyGuardian(@Valid @RequestBody VerificationRequest request) {
         verificationService.verify(request.token(), VerificationToken.Type.GUARDIAN);
-        return ResponseEntity.ok(ApiResponse.ok("Guardian consent verified.", null));
+        return ResponseEntity.ok(ApiResponse.ok("تم توثيق موافقة ولي الأمر بنجاح.", null));
     }
 
     @PostMapping("/login")
@@ -90,7 +90,7 @@ public class AuthController {
         RefreshSessionService.SessionTokens tokens = refreshSessionService.create(
                 authenticated.getUserId(), servletRequest.getHeader("User-Agent"));
         HttpHeaders headers = sessionCookies(tokens);
-        return ResponseEntity.ok().headers(headers).body(ApiResponse.ok("Login successful", SessionUser.from(tokens)));
+        return ResponseEntity.ok().headers(headers).body(ApiResponse.ok("تم تسجيل الدخول بنجاح.", SessionUser.from(tokens)));
     }
 
     @PostMapping("/refresh")
@@ -101,7 +101,7 @@ public class AuthController {
         requireTrustedOrigin(origin);
         RefreshSessionService.SessionTokens tokens = refreshSessionService.rotate(refreshToken, servletRequest.getHeader("User-Agent"));
         return ResponseEntity.ok().headers(sessionCookies(tokens))
-                .body(ApiResponse.ok("Session refreshed", SessionUser.from(tokens)));
+                .body(ApiResponse.ok("تم تحديث الجلسة بنجاح.", SessionUser.from(tokens)));
     }
 
     @PostMapping("/logout")

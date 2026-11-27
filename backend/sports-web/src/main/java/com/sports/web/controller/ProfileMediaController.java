@@ -34,7 +34,7 @@ public class ProfileMediaController {
     @Operation(summary = "Create a short-lived upload URL for a profile image")
     public ResponseEntity<ApiResponse<PlayerVideoStorageService.UploadTarget>> createUploadUrl(
             @AuthenticationPrincipal UserPrincipal principal, @RequestParam String filename, @RequestParam String contentType) {
-        return ResponseEntity.ok(ApiResponse.ok("Image upload URL created",
+        return ResponseEntity.ok(ApiResponse.ok(
                 mediaStorage.createImageUploadUrl(principal.getId(), filename, contentType)));
     }
 
@@ -43,7 +43,7 @@ public class ProfileMediaController {
     @Operation(summary = "Confirm an uploaded profile image")
     public ResponseEntity<ApiResponse<String>> confirmUpload(@AuthenticationPrincipal UserPrincipal principal,
                                                                @RequestParam String key) {
-        return ResponseEntity.ok(ApiResponse.ok("Image upload confirmed",
+        return ResponseEntity.ok(ApiResponse.ok(
                 mediaStorage.confirmImageUpload(principal.getId(), key)));
     }
 }

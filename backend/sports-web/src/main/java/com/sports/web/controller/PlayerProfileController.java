@@ -72,14 +72,14 @@ public class PlayerProfileController {
     @Operation(summary = "Update authenticated player's own profile data")
     public ResponseEntity<ApiResponse<PlayerProfileDto>> updateMyProfile(
             @AuthenticationPrincipal UserPrincipal principal, @RequestBody PlayerProfileUpdateRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok("Player profile updated successfully",
+        return ResponseEntity.ok(ApiResponse.ok("تم تحديث الملف الرياضي بنجاح.",
                 playerProfileService.createOrUpdateProfile(principal.getId(), request)));
     }
 
     @GetMapping("/videos")
     @Operation(summary = "Resolve a hosted video to a short-lived playback URL")
     public ResponseEntity<ApiResponse<String>> getVideoUrl(@RequestParam String key) {
-        return ResponseEntity.ok(ApiResponse.ok("Video playback URL", videoStorageService.createPlaybackUrl(key)));
+        return ResponseEntity.ok(ApiResponse.ok(videoStorageService.createPlaybackUrl(key)));
     }
 
     @DeleteMapping("/me/videos/{key:.+}")
@@ -88,7 +88,7 @@ public class PlayerProfileController {
     public ResponseEntity<ApiResponse<Void>> deleteVideo(@AuthenticationPrincipal UserPrincipal principal,
                                                            @PathVariable("key") String key) {
         videoStorageService.deleteVideo(principal.getId(), key);
-        return ResponseEntity.ok(ApiResponse.ok("Video deleted", null));
+        return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
     @DeleteMapping("/me/videos")
@@ -97,7 +97,7 @@ public class PlayerProfileController {
     public ResponseEntity<ApiResponse<Void>> deleteRemovedVideos(@AuthenticationPrincipal UserPrincipal principal,
                                                                   @RequestBody List<String> keys) {
         videoStorageService.deleteRemovedVideos(principal.getId(), keys);
-        return ResponseEntity.ok(ApiResponse.ok("Removed videos deleted", null));
+        return ResponseEntity.ok(ApiResponse.ok(null));
     }
 
     @PostMapping("/me/videos/upload-url")
@@ -105,7 +105,7 @@ public class PlayerProfileController {
     @Operation(summary = "Create a short-lived upload URL for direct browser-to-object-storage upload")
     public ResponseEntity<ApiResponse<PlayerVideoStorageService.UploadTarget>> createVideoUploadUrl(
             @AuthenticationPrincipal UserPrincipal principal, @RequestParam String filename, @RequestParam String contentType) {
-        return ResponseEntity.ok(ApiResponse.ok("Upload URL created",
+        return ResponseEntity.ok(ApiResponse.ok(
                 videoStorageService.createUploadUrl(principal.getId(), filename, contentType)));
     }
 
@@ -114,7 +114,7 @@ public class PlayerProfileController {
     @Operation(summary = "Confirm a direct object-storage upload and return the stored video reference")
     public ResponseEntity<ApiResponse<String>> confirmVideoUpload(@AuthenticationPrincipal UserPrincipal principal,
                                                                    @RequestParam String key) {
-        return ResponseEntity.ok(ApiResponse.ok("Video upload confirmed",
+        return ResponseEntity.ok(ApiResponse.ok(
                 videoStorageService.confirmUpload(principal.getId(), key)));
     }
 

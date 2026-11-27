@@ -9,12 +9,13 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, switchMap, throwError } from 'rxjs';
 import { APP_CONFIG } from '../config/app-config';
+import { USER_MESSAGES } from '../config/user-messages.catalog';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { resolveApiRequestContext } from './api-request.matcher';
 
-const SESSION_EXPIRED_MESSAGE = 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.';
-const FORBIDDEN_ACTION_MESSAGE = 'غير مسموح لك بتنفيذ هذا الإجراء حسب صلاحيات حسابك.';
+const SESSION_EXPIRED_MESSAGE = USER_MESSAGES.AUTH.SESSION_EXPIRED;
+const FORBIDDEN_ACTION_MESSAGE = USER_MESSAGES.AUTH.FORBIDDEN_ACTION;
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);

@@ -45,7 +45,7 @@ public class ClubProfileController {
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestBody ClubProfileUpdateRequest request) {
         ClubProfileDto updated = clubProfileService.createOrUpdateProfile(userPrincipal.getId(), request);
-        return ResponseEntity.ok(ApiResponse.ok("Club profile updated successfully", updated));
+        return ResponseEntity.ok(ApiResponse.ok("تم تحديث بيانات النادي بنجاح.", updated));
     }
 
     @GetMapping("/me")

@@ -22,7 +22,7 @@ public class VisitorController {
     @Operation(summary = "Register a new visitor view and increment counter")
     public ResponseEntity<ApiResponse<Long>> registerVisit() {
         long currentCount = visitorCounterService.incrementAndGet();
-        return ResponseEntity.ok(ApiResponse.ok("Visit counted", currentCount));
+        return ResponseEntity.ok(ApiResponse.ok(currentCount));
     }
 
     @GetMapping("/count")

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { TrialOfferService } from '../../../core/services/trial-offer.service';
 
 @Component({
@@ -147,7 +148,7 @@ export class TrialOfferModalComponent {
 
   public sendOffer(): void {
     if (!this.playerId || !this.trialDate || !this.location.trim()) {
-      this.errorMessage = 'يرجى إدخال كافة البيانات المطلوبة (*)';
+      this.errorMessage = USER_MESSAGES.TRIAL_OFFER.REQUIRED_FIELDS;
       return;
     }
 
@@ -160,16 +161,16 @@ export class TrialOfferModalComponent {
       next: (res) => {
         this.isSubmitting = false;
         if (res.success) {
-          this.successMessage = 'تم إرسال دعوة المعايشة والاختبار للاعب بنجاح!';
+          this.successMessage = USER_MESSAGES.TRIAL_OFFER.SENT_SUCCESS;
           this.cdr.markForCheck();
           setTimeout(() => {
             this.onClose();
           }, 1500);
         }
       },
-      error: (err) => {
+      error: () => {
         this.isSubmitting = false;
-        this.errorMessage = err.error?.message || 'فشل إرسال الطلب، يرجى المحاولة مجدداً.';
+        this.errorMessage = USER_MESSAGES.TRIAL_OFFER.SENT_FAILED;
         this.cdr.markForCheck();
       }
     });

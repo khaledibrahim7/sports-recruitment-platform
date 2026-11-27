@@ -27,10 +27,11 @@ import {
 import { VideoModalComponent } from '../../../shared/components/video-modal/video-modal.component';
 import { RadarChartComponent } from '../../../shared/components/radar-chart/radar-chart.component';
 import { TrialOfferModalComponent } from '../../../shared/components/trial-offer-modal/trial-offer-modal.component';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const PLAYER_LOAD_ERROR = 'حدث خطأ أثناء تحميل دليل اللاعبين. حاول مرة أخرى.';
-const PLAYER_EMPTY_RESPONSE_ERROR = 'تعذر تحميل دليل اللاعبين. حاول مرة أخرى.';
+const PLAYER_LOAD_ERROR = USER_MESSAGES.CATALOG.PLAYERS_UNAVAILABLE;
+const PLAYER_EMPTY_RESPONSE_ERROR = USER_MESSAGES.CATALOG.PLAYERS_UNAVAILABLE;
 
 @Component({
   selector: 'app-player-list',

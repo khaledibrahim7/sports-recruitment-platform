@@ -10,6 +10,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { APP_CONFIG } from '../../../core/config/app-config';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { ClubService } from '../../../core/services/club.service';
 import { ToastService } from '../../../core/services/toast.service';
 import {
@@ -18,8 +19,8 @@ import {
   resolvePlatformImageUrl
 } from '../../../core/models/models';
 
-const CLUB_LOAD_ERROR = 'حدث خطأ أثناء تحميل قائمة الأندية. حاول مرة أخرى.';
-const CLUB_EMPTY_RESPONSE_ERROR = 'تعذر تحميل قائمة الأندية. حاول مرة أخرى.';
+const CLUB_LOAD_ERROR = USER_MESSAGES.CATALOG.CLUBS_UNAVAILABLE;
+const CLUB_EMPTY_RESPONSE_ERROR = USER_MESSAGES.CATALOG.CLUBS_UNAVAILABLE;
 
 @Component({
   selector: 'app-club-list',

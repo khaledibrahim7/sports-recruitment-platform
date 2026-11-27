@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayerService } from '../../../core/services/player.service';
 import { AcademyService } from '../../../core/services/academy.service';
@@ -142,7 +143,7 @@ export class ProfileEditorComponent implements OnInit {
       next: (confirmedKey) => {
         this.isUploadingImage = false;
         setUrl(confirmedKey);
-        this.successMessage = 'تم رفع الصورة إلى مساحة المنصة.';
+        this.successMessage = USER_MESSAGES.PROFILE.MEDIA_IMAGE_UPLOAD_SUCCESS;
         input.value = '';
       },
       error: (err: Error) => {
@@ -177,7 +178,7 @@ export class ProfileEditorComponent implements OnInit {
         this.playerForm.videoUrls.push(confirmedVideoRef);
         this.playerForm.uploadedVideoUrls.push(confirmedVideoRef);
         this.playerForm.videoUrl = this.playerForm.videoUrls[0];
-        this.successMessage = 'تم رفع الفيديو إلى التخزين السحابي.';
+        this.successMessage = USER_MESSAGES.PROFILE.MEDIA_VIDEO_UPLOAD_SUCCESS;
         input.value = '';
       },
       error: (err: Error) => {
@@ -202,12 +203,12 @@ export class ProfileEditorComponent implements OnInit {
     if (role === 'PLAYER') {
       this.trialOfferService.getMyOffers().subscribe({
         next: (res) => { if (res.success && res.data) this.myOffers = res.data; },
-        error: () => { this.errorMessage = 'تعذر تحميل طلبات المعايشة. تحقق من الاتصال وحاول مرة أخرى.'; }
+        error: () => { this.errorMessage = USER_MESSAGES.PROFILE.OFFERS_LOAD_UNAVAILABLE; }
       });
     } else if (role === 'ACADEMY' || role === 'CLUB') {
       this.trialOfferService.getSentOffers().subscribe({
         next: (res) => { if (res.success && res.data) this.sentOffers = res.data; },
-        error: () => { this.errorMessage = 'تعذر تحميل الطلبات المرسلة. تحقق من الاتصال وحاول مرة أخرى.'; }
+        error: () => { this.errorMessage = USER_MESSAGES.PROFILE.OFFERS_LOAD_UNAVAILABLE; }
       });
     }
   }
@@ -216,12 +217,12 @@ export class ProfileEditorComponent implements OnInit {
     this.trialOfferService.updateStatus(offerId, status).subscribe({
       next: (res) => {
         if (res.success) {
-          this.successMessage = res.message;
+          this.successMessage = USER_MESSAGES.PROFILE.OFFERS_UPDATE_SUCCESS;
           this.loadOffers();
         }
       },
-      error: (err) => {
-        this.errorMessage = err.error?.message || 'فشل تغيير حالة الطلب.';
+      error: () => {
+        this.errorMessage = USER_MESSAGES.PROFILE.OFFERS_UPDATE_FAILED;
       }
     });
   }
@@ -233,7 +234,7 @@ export class ProfileEditorComponent implements OnInit {
           this.bookmarkedPlayers = res.data;
         }
       },
-      error: () => { this.errorMessage = 'تعذر تحميل قائمة المتابعة. تحقق من الاتصال وحاول مرة أخرى.'; }
+      error: () => { this.errorMessage = USER_MESSAGES.PROFILE.WATCHLIST_LOAD_UNAVAILABLE; }
     });
   }
 
@@ -249,7 +250,7 @@ export class ProfileEditorComponent implements OnInit {
     }
 
     if (this.playerForm.videoUrls.length >= this.MAX_VIDEOS) {
-      this.errorMessage = 'عفواً، الحد الأقصى المسموح به هو 3 فيديوهات كحد أقصى لكل لاعب.';
+      this.errorMessage = USER_MESSAGES.PROFILE.MEDIA_VIDEO_LIMIT_REACHED;
       return;
     }
 
@@ -258,12 +259,12 @@ export class ProfileEditorComponent implements OnInit {
 
     const candidateKey = canonicalizeVideoUrl(trimmed);
     if (this.playerForm.videoUrls.some((url) => canonicalizeVideoUrl(url) === candidateKey)) {
-      this.errorMessage = 'هذا الفيديو مضاف بالفعل — حتى لو اختلف شكل رابط YouTube.';
+      this.errorMessage = USER_MESSAGES.PROFILE.MEDIA_VIDEO_DUPLICATE;
       return;
     }
 
     if (!isSupportedExternalVideoUrl(trimmed)) {
-      this.errorMessage = 'يُدعم: YouTube — Google Drive — Vimeo — ملف MP4 مباشر';
+      this.errorMessage = USER_MESSAGES.PROFILE.MEDIA_VIDEO_URL_INVALID;
       return;
     }
 
@@ -297,7 +298,7 @@ export class ProfileEditorComponent implements OnInit {
     this.loadError = '';
     const onLoadError = (): void => {
       this.isLoading = false;
-      this.loadError = 'تعذر تحميل بيانات الملف الشخصي. تحقق من الاتصال وحاول مرة أخرى.';
+      this.loadError = USER_MESSAGES.PROFILE.LOAD_UNAVAILABLE;
     };
 
     if (role === 'PLAYER') {
@@ -368,12 +369,12 @@ export class ProfileEditorComponent implements OnInit {
       next: (res) => {
         this.isSaving = false;
         if (res.success) {
-          this.successMessage = 'تم حفظ بروفايل اللاعب ومؤشرات المهارة بنجاح!';
+          this.successMessage = USER_MESSAGES.PROFILE.SAVE_PLAYER_SUCCESS;
           this.authService.updateProfileInSession(res.data);
           this.purgeRemovedUploadedVideos();
         }
       },
-      error: (err) => this.handleSaveError(err)
+      error: () => this.handleSaveError()
     });
   }
 
@@ -382,9 +383,7 @@ export class ProfileEditorComponent implements OnInit {
     const keysToDelete = [...this.playerForm.removedUploadedVideoUrls];
     this.playerForm.removedUploadedVideoUrls = [];
     this.playerService.deleteRemovedVideos(keysToDelete).subscribe({
-      error: () => {
-        this.errorMessage = 'تم حفظ البروفايل، لكن تعذر حذف بعض الفيديوهات القديمة من التخزين.';
-      }
+      error: () => undefined
     });
   }
 
@@ -396,11 +395,11 @@ export class ProfileEditorComponent implements OnInit {
       next: (res) => {
         this.isSaving = false;
         if (res.success) {
-          this.successMessage = 'تم حفظ بيانات الأكاديمية بنجاح!';
+          this.successMessage = USER_MESSAGES.PROFILE.SAVE_ACADEMY_SUCCESS;
           this.authService.updateProfileInSession(res.data);
         }
       },
-      error: (err) => this.handleSaveError(err)
+      error: () => this.handleSaveError()
     });
   }
 
@@ -409,16 +408,16 @@ export class ProfileEditorComponent implements OnInit {
       next: (res) => {
         this.isSaving = false;
         if (res.success) {
-          this.successMessage = 'تم حفظ بيانات النادي بنجاح!';
+          this.successMessage = USER_MESSAGES.PROFILE.SAVE_CLUB_SUCCESS;
           this.authService.updateProfileInSession(res.data);
         }
       },
-      error: (err) => this.handleSaveError(err)
+      error: () => this.handleSaveError()
     });
   }
 
-  private handleSaveError(err: { error?: { message?: string } }): void {
+  private handleSaveError(): void {
     this.isSaving = false;
-    this.errorMessage = err.error?.message || 'فشل حفظ البيانات، يرجى المحاولة مجدداً.';
+    this.errorMessage = USER_MESSAGES.PROFILE.SAVE_REJECTED;
   }
 }

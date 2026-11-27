@@ -1,3 +1,4 @@
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AcademyProfile, ClubProfile, PlayerProfile } from '../../../core/models/models';
 import { isValidOptionalHttpUrl } from '../../../core/validators/form-validation.rules';
 import { AcademyFormModel } from './profile-academy-form.component';
@@ -128,36 +129,36 @@ export function mapClubProfileToForm(profile: ClubProfile, fallbackFullName = ''
 
 export function validatePlayerProfileForm(form: PlayerFormModel): string | null {
   if (!form.fullName.trim() || form.fullName.trim().length < 3) {
-    return 'الاسم بالكامل يجب ألا يقل عن 3 أحرف.';
+    return USER_MESSAGES.PROFILE.VALIDATION_NAME_MIN;
   }
   if (form.age < 6 || form.age > 60) {
-    return 'العمر يجب أن يكون بين 6 و 60 سنة.';
+    return USER_MESSAGES.PROFILE.VALIDATION_AGE_RANGE;
   }
   if (form.heightCm && (form.heightCm < 100 || form.heightCm > 230)) {
-    return 'الطول يجب أن يكون بين 100 و 230 سم.';
+    return USER_MESSAGES.PROFILE.VALIDATION_HEIGHT_RANGE;
   }
   if (form.weightKg && (form.weightKg < 30 || form.weightKg > 200)) {
-    return 'الوزن يجب أن يكون بين 30 و 200 كجم.';
+    return USER_MESSAGES.PROFILE.VALIDATION_WEIGHT_RANGE;
   }
   return null;
 }
 
 export function validateAcademyProfileForm(form: AcademyFormModel): string | null {
   if (!form.academyName.trim() || form.academyName.trim().length < 2) {
-    return 'يرجى إدخال اسم الأكاديمية (حرفان على الأقل).';
+    return USER_MESSAGES.PROFILE.VALIDATION_ACADEMY_NAME;
   }
   if (!isValidOptionalHttpUrl(form.websiteOrPageUrl)) {
-    return 'يرجى إدخال رابط موقع أو صفحة صحيح يبدأ بـ https://';
+    return USER_MESSAGES.PROFILE.VALIDATION_WEBSITE_URL;
   }
   return null;
 }
 
 export function validateClubProfileForm(form: ClubFormModel): string | null {
   if (!form.clubName.trim() || form.clubName.trim().length < 2) {
-    return 'يرجى إدخال اسم النادي (حرفان على الأقل).';
+    return USER_MESSAGES.PROFILE.VALIDATION_CLUB_NAME;
   }
   if (!isValidOptionalHttpUrl(form.websiteOrPageUrl)) {
-    return 'يرجى إدخال رابط موقع أو صفحة صحيح يبدأ بـ https://';
+    return USER_MESSAGES.PROFILE.VALIDATION_WEBSITE_URL;
   }
   return null;
 }

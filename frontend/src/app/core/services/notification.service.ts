@@ -2,6 +2,7 @@ import { Injectable, inject, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subscription, interval, tap } from 'rxjs';
+import { USER_MESSAGES } from '../config/user-messages.catalog';
 import { ApiResponse, NotificationItem } from '../models/models';
 
 @Injectable({
@@ -42,10 +43,10 @@ export class NotificationService {
           const unread = res.data.filter(n => !n.isRead).length;
           this.unreadCountSignal.set(unread);
         } else {
-          this.loadErrorSignal.set('تعذر تحميل الإشعارات. حاول مرة أخرى.');
+          this.loadErrorSignal.set(USER_MESSAGES.PROFILE.NOTIFICATIONS_UNAVAILABLE);
         }
       },
-      error: () => this.loadErrorSignal.set('تعذر تحميل الإشعارات. تحقق من الاتصال وحاول مرة أخرى.')
+      error: () => this.loadErrorSignal.set(USER_MESSAGES.PROFILE.NOTIFICATIONS_UNAVAILABLE)
     });
   }
 

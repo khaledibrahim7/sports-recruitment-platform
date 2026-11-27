@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, ElementRef, ViewChild, AfterViewChecked, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AiAgentService } from '../../../core/services/ai-agent.service';
 
 interface ChatMessage {
@@ -73,7 +74,7 @@ export class AiChatWidgetComponent implements AfterViewChecked {
 
     this.aiService.chat({ message: msg }).subscribe({
       next: (res) => {
-        const reply = res.data?.reply ?? 'عذرًا، لم أتمكن من الإجابة.';
+        const reply = res.data?.reply ?? USER_MESSAGES.AI_ASSISTANT.BUSY_REPLY;
         this.messages.update(msgs => {
           const updated = [...msgs];
           updated[updated.length - 1] = { role: 'agent', text: reply, timestamp: new Date(), loading: false };
@@ -87,7 +88,7 @@ export class AiChatWidgetComponent implements AfterViewChecked {
           const updated = [...msgs];
           updated[updated.length - 1] = {
             role: 'agent',
-            text: 'تعذّر الاتصال بالمساعد الذكي. تأكد من تشغيل الخادم وحاول مرة أخرى.',
+            text: USER_MESSAGES.AI_ASSISTANT.BUSY_REPLY,
             timestamp: new Date(), loading: false
           };
           return updated;

@@ -22,13 +22,13 @@ public class OrganizationReviewController {
 
     @GetMapping("/pending")
     public ResponseEntity<ApiResponse<List<OrganizationReviewService.PendingOrganization>>> pending() {
-        return ResponseEntity.ok(ApiResponse.ok("Pending organization accounts", reviewService.pending()));
+        return ResponseEntity.ok(ApiResponse.ok(reviewService.pending()));
     }
 
     @PostMapping("/{userId}/approve")
     public ResponseEntity<ApiResponse<Void>> approve(@PathVariable Long userId, Authentication authentication) {
         UserPrincipal reviewer = (UserPrincipal) authentication.getPrincipal();
         reviewService.approve(userId, reviewer.getId());
-        return ResponseEntity.ok(ApiResponse.ok("Organization account approved", null));
+        return ResponseEntity.ok(ApiResponse.ok("تم اعتماد حساب المؤسسة بنجاح.", null));
     }
 }

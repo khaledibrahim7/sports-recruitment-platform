@@ -118,7 +118,7 @@
       <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="avatarUpload.emit($event)" class="form-control mt-2" aria-label="رفع صورة الملف الشخصي" />
       @if (isUploadingImage) { <small class="text-primary d-block mt-1"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ رفع الصورة...</small> }
       <small class="text-muted mt-1 d-block">
-        يمكنك استخدام رابط صورة أو رفع JPG أو PNG أو WebP أو AVIF حتى 10 ميجابايت. الصورة المرفوعة تُحفظ في مساحة المنصة.
+        يمكنك إضافة رابط صورة أو رفع صورة شخصية مناسبة من جهازك.
       </small>
     </div>
   </div>
@@ -210,7 +210,7 @@
         [ngModel]="newVideoUrl"
         (ngModelChange)="newVideoUrlChange.emit($event)"
         name="newVideoUrl"
-        placeholder="YouTube أو Vimeo أو Drive أو رابط فيديو مباشر (MP4)..."
+        placeholder="أدخل رابط فيديو المهارات..."
         class="form-control"
       />
       <button
@@ -223,7 +223,7 @@
     </div>
     <div class="d-flex align-items-center gap-2 mb-3">
       <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/ogg" (change)="videoFileUpload.emit($event)" class="form-control" aria-label="رفع ملف فيديو" />
-      <span class="text-muted text-sm whitespace-nowrap">أو ارفع ملفاً (حد 100 MB)</span>
+      <span class="text-muted text-sm whitespace-nowrap">أو ارفع ملف فيديو من جهازك</span>
     </div>
     @if (isUploadingVideo) {
       <div class="text-primary text-sm mb-3"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ رفع الفيديو إلى المنصة...</div>

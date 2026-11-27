@@ -3,64 +3,66 @@ package com.sports.common.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- * Centralized catalog of API error codes, HTTP status mappings, and safe default messages.
+ * Centralized catalog of API error codes, HTTP status mappings, and government-grade
+ * first-party user messages that prevent account enumeration, schema reconnaissance,
+ * and technology fingerprinting.
  */
 public enum ApiErrorCode {
 
     VALIDATION_FAILED(
             HttpStatus.BAD_REQUEST,
             "VALIDATION_FAILED",
-            "Input validation failed for one or more fields"
+            "يرجى استكمال الحقول المطلوبة والتأكد من صحة البيانات المدخلة."
     ),
     INVALID_REQUEST(
             HttpStatus.BAD_REQUEST,
             "INVALID_REQUEST",
-            "Invalid request parameters"
+            "لم يكتمل تنفيذ الطلب. يرجى مراجعة البيانات المدخلة والمحاولة مجددًا."
     ),
     DOMAIN_RULE_VIOLATION(
             HttpStatus.BAD_REQUEST,
             "DOMAIN_RULE_VIOLATION",
-            "A business rule was violated"
+            "لم يكتمل تنفيذ الإجراء المطلوب. يرجى مراجعة البيانات والمحاولة مجددًا."
     ),
     UNAUTHORIZED(
             HttpStatus.UNAUTHORIZED,
             "UNAUTHORIZED",
-            "Authentication is required to access this resource"
+            "يرجى تسجيل الدخول للمتابعة."
     ),
     INVALID_CREDENTIALS(
             HttpStatus.UNAUTHORIZED,
             "UNAUTHORIZED",
-            "Invalid email or password provided"
+            "تعذر تسجيل الدخول بالبيانات المدخلة. يرجى التأكد من صحة البريد الإلكتروني وكلمة المرور، أو استكمال تفعيل الحساب إذا كان جديدًا."
     ),
     ACCOUNT_PENDING(
             HttpStatus.FORBIDDEN,
             "ACCOUNT_PENDING",
-            "يرجى تأكيد البريد وموافقة ولي الأمر، وانتظار مراجعة المؤسسة عند الحاجة."
+            "تعذر تسجيل الدخول بالبيانات المدخلة. يرجى التأكد من صحة البريد الإلكتروني وكلمة المرور، أو استكمال تفعيل الحساب إذا كان جديدًا."
     ),
     FORBIDDEN(
             HttpStatus.FORBIDDEN,
             "FORBIDDEN",
-            "You do not have authorization to perform this operation"
+            "هذه الصلاحية غير متاحة لنوع حسابك الحالي."
     ),
     RESOURCE_NOT_FOUND(
             HttpStatus.NOT_FOUND,
             "RESOURCE_NOT_FOUND",
-            "The requested resource was not found"
+            "المحتوى المطلوب غير متاح للعرض حاليًا."
     ),
     ROUTE_NOT_FOUND(
             HttpStatus.NOT_FOUND,
             "ROUTE_NOT_FOUND",
-            "The requested endpoint was not found"
+            "المحتوى المطلوب غير متاح للعرض حاليًا."
     ),
     DUPLICATE_RESOURCE(
             HttpStatus.CONFLICT,
             "DUPLICATE_RESOURCE",
-            "Resource already exists"
+            "لم يكتمل تنفيذ الطلب لتعارض البيانات المدخلة مع سجل قائم."
     ),
     INTERNAL_SERVER_ERROR(
             HttpStatus.INTERNAL_SERVER_ERROR,
-            "INTERNAL_SERVER_ERROR",
-            "حدث خطأ داخلي في الخادم. يرجى المحاولة لاحقًا أو التواصل مع الدعم الفني."
+            "SERVICE_BUSY",
+            "الخدمة قيد التحديث حاليًا. يرجى إعادة المحاولة بعد لحظات."
     );
 
     private final HttpStatus httpStatus;

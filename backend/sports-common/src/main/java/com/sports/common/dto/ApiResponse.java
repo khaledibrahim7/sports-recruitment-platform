@@ -32,7 +32,7 @@ public class ApiResponse<T> {
     }
 
     public static <T> ApiResponse<T> ok(T data) {
-        return new ApiResponse<>(true, 200, "Success", data);
+        return new ApiResponse<>(true, 200, "تم تنفيذ الطلب بنجاح.", data);
     }
 
     public static <T> ApiResponse<T> created(String message, T data) {

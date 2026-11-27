@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, switchMap, throwError } from 'rxjs';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { PlayerService, SignedMediaUploadSpec } from '../../../core/services/player.service';
 
 const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
@@ -9,8 +10,7 @@ const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
 
 /**
  * Facade applying the Reactive Pipeline Pattern (switchMap) to orchestrate
- * 3-step cloud storage media uploads (presign -> direct upload -> confirm)
- * without nested subscription callbacks.
+ * media uploads as a single atomic first-party operation with unified error messaging.
  */
 @Injectable({
   providedIn: 'root'
@@ -24,92 +24,71 @@ export class ProfileMediaUploadFacade {
       file.size <= 0 ||
       file.size > MAX_IMAGE_SIZE_BYTES
     ) {
-      return 'الصيغ المدعومة JPG وPNG وWebP وAVIF، وبحجم أقصى 10 ميجابايت.';
+      return USER_MESSAGES.PROFILE.MEDIA_IMAGE_VALIDATION;
     }
     return null;
   }
 
   public validateVideoFile(file: File, currentVideoCount: number, maxVideos: number): string | null {
     if (file.size <= 0 || file.size > MAX_VIDEO_SIZE_BYTES) {
-      return 'الحد الأقصى لحجم الفيديو 100 ميجابايت.';
+      return USER_MESSAGES.PROFILE.MEDIA_VIDEO_SIZE_VALIDATION;
     }
     const extension = file.name.split('.').pop()?.toLowerCase() || '';
     const hasInvalidMime = Boolean(file.type && !file.type.toLowerCase().startsWith('video/'));
     if (!ALLOWED_VIDEO_EXTENSIONS.includes(extension) || hasInvalidMime) {
-      return 'الصيغ المدعومة: MP4 وWebM وMOV وM4V وOGG.';
+      return USER_MESSAGES.PROFILE.MEDIA_VIDEO_FORMAT_VALIDATION;
     }
     if (currentVideoCount >= maxVideos) {
-      return `وصلت للحد الأقصى وهو ${maxVideos} فيديوهات.`;
+      return USER_MESSAGES.PROFILE.MEDIA_VIDEO_LIMIT_REACHED;
     }
     return null;
   }
 
   public uploadImage(file: File): Observable<string> {
-    return this.executeThreeStepUpload(
+    return this.executeAtomicUpload(
       file,
       () => this.playerService.createImageUploadUrl(file),
       (key) => this.playerService.confirmImageUpload(key),
-      {
-        prepareError: 'تعذر تجهيز رابط رفع الصورة.',
-        sizeExceededError: 'تعذر تجهيز رفع الصورة أو تجاوزت الحجم المسموح.',
-        storageError: 'تعذر رفع الصورة إلى التخزين. تحقق من إعداد CORS للحاوية.',
-        confirmError: 'تم رفع الصورة لكن تعذر تأكيدها.'
-      }
+      USER_MESSAGES.PROFILE.MEDIA_IMAGE_UPLOAD_FAILED
     );
   }
 
   public uploadVideo(file: File): Observable<string> {
-    return this.executeThreeStepUpload(
+    return this.executeAtomicUpload(
       file,
       () => this.playerService.createVideoUploadUrl(file),
       (key) => this.playerService.confirmVideoUpload(key),
-      {
-        prepareError: 'تعذر تجهيز رفع الفيديو. تحقق من إعداد التخزين السحابي.',
-        sizeExceededError: 'حجم الفيديو يتجاوز الحد المسموح به (100 ميجابايت).',
-        storageError: 'تعذر إرسال الملف إلى التخزين. تحقق من إعداد CORS للحاوية.',
-        confirmError: 'تم رفع الملف لكن تعذر تأكيده. أعد المحاولة بعد تحديث الصفحة.'
-      }
+      USER_MESSAGES.PROFILE.MEDIA_VIDEO_UPLOAD_FAILED
     );
   }
 
-  private executeThreeStepUpload(
+  private executeAtomicUpload(
     file: File,
     createUploadUrl: () => Observable<{ success: boolean; data: SignedMediaUploadSpec }>,
     confirmUpload: (key: string) => Observable<{ success: boolean; data: string }>,
-    messages: {
-      prepareError: string;
-      sizeExceededError: string;
-      storageError: string;
-      confirmError: string;
-    }
+    unifiedErrorMessage: string
   ): Observable<string> {
     return createUploadUrl().pipe(
-      catchError((err) =>
-        throwError(() => new Error(err?.error?.message || messages.prepareError))
-      ),
       switchMap((targetResponse) => {
         const target = targetResponse.data;
         if (!targetResponse.success || !target || file.size <= 0 || file.size > target.maxBytes) {
-          return throwError(() => new Error(messages.sizeExceededError));
+          return throwError(() => new Error(unifiedErrorMessage));
         }
 
         return this.playerService.uploadFileToStorage(target.uploadUrl, file, target.contentType).pipe(
-          catchError((err) =>
-            throwError(() => new Error(err?.error?.message || messages.storageError))
-          ),
           switchMap(() =>
             confirmUpload(target.key).pipe(
-              catchError(() => throwError(() => new Error(messages.confirmError))),
               map((confirmation) => {
                 if (!confirmation.success || !confirmation.data) {
-                  throw new Error(messages.confirmError);
+                  throw new Error(unifiedErrorMessage);
                 }
                 return confirmation.data;
               })
             )
           )
         );
-      })
+      }),
+      catchError(() => throwError(() => new Error(unifiedErrorMessage)))
     );
   }
 }

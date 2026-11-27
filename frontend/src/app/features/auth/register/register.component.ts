@@ -3,6 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { USER_MESSAGES } from '../../../core/config/user-messages.catalog';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayerPosition, PlayerPositionLabels, Role } from '../../../core/models/models';
 import {
@@ -131,15 +132,15 @@ export class RegisterComponent implements OnInit {
       this.selectedRole === 'PLAYER' &&
       (!this.birthDate || !this.nationality.trim() || !this.cityCountry.trim() || !this.phone.trim() || !this.preferredFoot)
     ) {
-      this.errorMessage = 'أكمل تاريخ الميلاد والجنسية ومكان الإقامة ورقم الهاتف والقدم المفضلة للمتابعة.';
+      this.errorMessage = USER_MESSAGES.AUTH.REGISTER_PLAYER_BASIC_REQUIRED;
       return;
     }
     if (this.selectedRole === 'PLAYER' && !this.playerGoal) {
-      this.errorMessage = 'يرجى اختيار هدفك من التسجيل للمتابعة.';
+      this.errorMessage = USER_MESSAGES.AUTH.REGISTER_PLAYER_GOAL_REQUIRED;
       return;
     }
     if (this.selectedRole === 'PLAYER' && this.videoUrl.trim() && !isSupportedExternalVideoUrl(this.videoUrl)) {
-      this.errorMessage = 'رابط الفيديو غير صالح. يُدعم: YouTube — Google Drive — Vimeo — ملف MP4 مباشر (HTTPS).';
+      this.errorMessage = USER_MESSAGES.AUTH.REGISTER_VIDEO_URL_INVALID;
       return;
     }
     this.step = 2;
@@ -165,12 +166,12 @@ export class RegisterComponent implements OnInit {
         this.isLoading = false;
         if (res.success) {
           this.registrationCompleted = true;
-          this.successMessage = 'إذا كان البريد قابلًا للتسجيل، ستصلك رسالة تأكيد. للاعبين دون 18 عامًا سيصل طلب موافقة مستقل إلى ولي الأمر. حسابات الأندية والأكاديميات تنتظر المراجعة بعد تأكيد البريد.';
+          this.successMessage = USER_MESSAGES.AUTH.REGISTER_SUBMITTED;
         }
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'حدث خطأ أثناء التسجيل، يرجى مراجعة البيانات والمحاولة مرة أخرى.';
+        this.errorMessage = USER_MESSAGES.AUTH.REGISTER_REJECTED;
       }
     });
   }
@@ -180,33 +181,33 @@ export class RegisterComponent implements OnInit {
     const trimmedEmail = this.email.trim();
 
     if (!trimmedName || !trimmedEmail || !this.password) {
-      return 'يرجى استكمال الاسم والبريد الإلكتروني وكلمة المرور.';
+      return USER_MESSAGES.AUTH.REGISTER_INCOMPLETE_ACCOUNT;
     }
     if (trimmedName.length < 3 || trimmedName.length > 100) {
-      return 'الاسم بالكامل يجب أن يكون بين 3 و 100 حرف.';
+      return USER_MESSAGES.AUTH.REGISTER_NAME_LENGTH;
     }
     if (!isValidEmailAddress(trimmedEmail)) {
-      return 'يرجى إدخال بريد إلكتروني صحيح.';
+      return USER_MESSAGES.AUTH.INVALID_EMAIL;
     }
     if (!isValidPasswordStrength(this.password)) {
-      return 'كلمة المرور يجب أن تتكون من 12 حرفًا على الأقل وبحد أقصى 72 بايت.';
+      return USER_MESSAGES.AUTH.REGISTER_PASSWORD_POLICY;
     }
     if (this.password !== this.confirmPassword) {
-      return 'كلمتا المرور غير متطابقتين.';
+      return USER_MESSAGES.AUTH.REGISTER_PASSWORD_MISMATCH;
     }
     if (!this.acceptTerms) {
-      return 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية.';
+      return USER_MESSAGES.AUTH.REGISTER_TERMS_REQUIRED;
     }
     if (
       this.selectedRole === 'PLAYER' &&
       (!this.birthDate || !this.nationality.trim() || !this.cityCountry.trim() || !this.phone.trim() || !this.preferredFoot || !this.position)
     ) {
       this.step = 1;
-      return 'يرجى إكمال البيانات الأساسية للاعب أولاً.';
+      return USER_MESSAGES.AUTH.REGISTER_PLAYER_BASIC_REQUIRED;
     }
     if (this.selectedRole === 'PLAYER' && !this.playerGoal) {
       this.step = 1;
-      return 'يرجى اختيار هدفك من التسجيل أولاً.';
+      return USER_MESSAGES.AUTH.REGISTER_PLAYER_GOAL_REQUIRED;
     }
     if (
       this.selectedRole === 'PLAYER' &&
@@ -214,18 +215,18 @@ export class RegisterComponent implements OnInit {
       (!this.guardianName.trim() || !this.guardianPhone.trim() || !this.guardianEmail.trim() || !this.guardianConsent)
     ) {
       this.step = 1;
-      return 'حساب اللاعب دون 18 عامًا يحتاج بيانات ولي الأمر وبريده وموافقته.';
+      return USER_MESSAGES.AUTH.REGISTER_MINOR_GUARDIAN_REQUIRED;
     }
     if (this.isMinor() && this.guardianEmail.trim().toLowerCase() === trimmedEmail.toLowerCase()) {
-      return 'استخدم بريدًا إلكترونيًا مستقلًا لولي الأمر.';
+      return USER_MESSAGES.AUTH.REGISTER_GUARDIAN_DISTINCT_EMAIL;
     }
     if (
       this.selectedRole !== 'PLAYER' &&
       (!this.organizationName.trim() || !this.organizationCity.trim() || !this.organizationPhone.trim())
     ) {
       return this.selectedRole === 'ACADEMY'
-        ? 'أدخل اسم الأكاديمية ومقرها ورقم التواصل للمتابعة.'
-        : 'أدخل اسم النادي ومقره ورقم التواصل للمتابعة.';
+        ? USER_MESSAGES.AUTH.REGISTER_ACADEMY_REQUIRED
+        : USER_MESSAGES.AUTH.REGISTER_CLUB_REQUIRED;
     }
     return null;
   }

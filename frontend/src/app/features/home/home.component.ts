@@ -1,16 +1,25 @@
-import { Component, OnInit, computed, inject, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { PlayerService } from '../../core/services/player.service';
 import { AcademyService } from '../../core/services/academy.service';
 import { ClubService } from '../../core/services/club.service';
 import {
-  PlayerPositionLabels,
-  PublicPlayerProfile,
   AcademyProfile,
   ClubProfile,
+  PlayerPositionLabels,
+  PublicPlayerProfile,
   handleImageFallback
 } from '../../core/models/models';
 import { VideoModalComponent } from '../../shared/components/video-modal/video-modal.component';
@@ -20,10 +29,12 @@ import { VideoModalComponent } from '../../shared/components/video-modal/video-m
   standalone: true,
   imports: [CommonModule, RouterLink, VideoModalComponent],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss']
+  styleUrls: ['./home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HomeComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   public readonly authService = inject(AuthService);
@@ -32,11 +43,10 @@ export class HomeComponent implements OnInit {
   private readonly clubService = inject(ClubService);
 
   public readonly onAvatarError = handleImageFallback;
-  public isLoggedIn = computed(() => this.authService.isLoggedIn());
-  public currentUser = computed(() => this.authService.currentUserSignal());
-
-  public userRole = computed(() => this.currentUser()?.role);
-  public userDisplayName = computed(() => {
+  public readonly isLoggedIn = computed(() => this.authService.isLoggedIn());
+  public readonly currentUser = computed(() => this.authService.currentUserSignal());
+  public readonly userRole = computed(() => this.currentUser()?.role);
+  public readonly userDisplayName = computed(() => {
     const user = this.currentUser();
     if (!user) return 'المستخدم';
     return user.email ? user.email.split('@')[0] : 'المستخدم';
@@ -48,13 +58,15 @@ export class HomeComponent implements OnInit {
   public featuredLoadError = '';
   public featuredAcademies: AcademyProfile[] = [];
   public featuredClubs: ClubProfile[] = [];
-  public playerPositionLabels = PlayerPositionLabels;
+  public readonly playerPositionLabels = PlayerPositionLabels;
 
   public get spotlightPlayer(): PublicPlayerProfile | null {
-    return this.featuredPlayers && this.featuredPlayers.length > 0 ? this.featuredPlayers[0] : null;
+    return this.featuredPlayers.length > 0 ? this.featuredPlayers[0] : null;
   }
 
-  public mediaUrl(value?: string | null): string { return this.playerService.imageUrl(value); }
+  public mediaUrl(value?: string | null): string {
+    return this.playerService.imageUrl(value);
+  }
 
   public isVideoModalOpen = false;
   public selectedVideoUrl = '';
@@ -66,7 +78,9 @@ export class HomeComponent implements OnInit {
     this.meta.updateTag({ name: 'description', content: 'منصة تربط لاعبي كرة القدم بالأكاديميات والأندية، مع ملفات فنية وبدنية وفرص معايشة.' });
     this.meta.updateTag({ property: 'og:title', content: 'الكورة لعبتنا | اكتشاف المواهب الرياضية' });
     this.meta.updateTag({ property: 'og:description', content: 'اكتشف المواهب وتصفح الملفات الفنية للاعبين.' });
-    if (isPlatformBrowser(this.platformId)) this.loadFeaturedData();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadFeaturedData();
+    }
   }
 
   public openVideo(player: PublicPlayerProfile): void {
@@ -90,37 +104,45 @@ export class HomeComponent implements OnInit {
     this.registeredPlayerCount = 0;
     this.featuredAcademies = [];
     this.featuredClubs = [];
-    this.loadFeaturedData();
+    this.loadFeaturedData(true);
   }
 
-  private loadFeaturedData(): void {
+  private loadFeaturedData(forceRefresh = false): void {
     this.isLoadingFeatured = true;
     this.featuredLoadError = '';
-    let completed = 0;
-    const finish = (failed: boolean) => {
-      if (failed) this.featuredLoadError = 'تعذر تحميل بعض بيانات المنصة. تحقق من الاتصال ثم أعد المحاولة.';
-      completed += 1;
-      if (completed === 3) this.isLoadingFeatured = false;
-    };
-    this.playerService.getPlayers('', null, '', 0, 6).subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.featuredPlayers = res.data.items;
-          this.registeredPlayerCount = res.data.totalElements;
-          finish(false);
-        } else finish(true);
-      },
-      error: () => finish(true)
-    });
+    this.cdr.markForCheck();
 
-    this.academyService.getAcademies().subscribe({
-      next: (res) => { if (res.success && res.data) { this.featuredAcademies = res.data; finish(false); } else finish(true); },
-      error: () => finish(true)
-    });
+    forkJoin({
+      players: this.playerService.getPlayers('', null, '', 0, 6, forceRefresh).pipe(catchError(() => of(null))),
+      academies: this.academyService.getAcademies(forceRefresh).pipe(catchError(() => of(null))),
+      clubs: this.clubService.getClubs(forceRefresh).pipe(catchError(() => of(null)))
+    }).subscribe(({ players, academies, clubs }) => {
+      let hasFailure = false;
 
-    this.clubService.getClubs().subscribe({
-      next: (res) => { if (res.success && res.data) { this.featuredClubs = res.data; finish(false); } else finish(true); },
-      error: () => finish(true)
+      if (players?.success && players.data) {
+        this.featuredPlayers = players.data.items;
+        this.registeredPlayerCount = players.data.totalElements;
+      } else {
+        hasFailure = true;
+      }
+
+      if (academies?.success && academies.data) {
+        this.featuredAcademies = academies.data;
+      } else {
+        hasFailure = true;
+      }
+
+      if (clubs?.success && clubs.data) {
+        this.featuredClubs = clubs.data;
+      } else {
+        hasFailure = true;
+      }
+
+      if (hasFailure) {
+        this.featuredLoadError = 'تعذر تحميل بعض بيانات المنصة. تحقق من الاتصال ثم أعد المحاولة.';
+      }
+      this.isLoadingFeatured = false;
+      this.cdr.markForCheck();
     });
   }
 }

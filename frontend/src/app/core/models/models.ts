@@ -45,6 +45,20 @@ export function handleImageFallback(event: Event, fallbackSrc = 'default-avatar.
   }
 }
 
+export function resolvePlatformImageUrl(value?: string | null, apiBaseUrl = ''): string {
+  if (!value) return 'default-avatar.png';
+  if (!value.startsWith('platform-image:')) return value;
+  const key = value.substring('platform-image:'.length);
+  return `${apiBaseUrl}/api/v1/profile-media/images?key=${encodeURIComponent(key)}`;
+}
+
+export function resolveLoadErrorMessage(error: unknown, fallbackMessage: string): string {
+  const status = (error as { status?: number } | null)?.status;
+  return status === 0
+    ? 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.'
+    : fallbackMessage;
+}
+
 export interface User {
   userId: number;
   fullName: string;

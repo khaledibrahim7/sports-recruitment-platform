@@ -1,31 +1,50 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  PLATFORM_ID,
+  inject
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { APP_CONFIG } from '../../../core/config/app-config';
 import { AcademyService } from '../../../core/services/academy.service';
-import { PlayerService } from '../../../core/services/player.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { AcademyProfile } from '../../../core/models/models';
+import {
+  AcademyProfile,
+  resolveLoadErrorMessage,
+  resolvePlatformImageUrl
+} from '../../../core/models/models';
+
+const ACADEMY_LOAD_ERROR = 'حدث خطأ أثناء تحميل قائمة الأكاديميات. حاول مرة أخرى.';
+const ACADEMY_EMPTY_RESPONSE_ERROR = 'تعذر تحميل قائمة الأكاديميات. حاول مرة أخرى.';
 
 @Component({
   selector: 'app-academy-list',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './academy-list.component.html',
-  styleUrls: ['./academy-list.component.scss']
+  styleUrls: ['./academy-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AcademyListComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  private readonly config = inject(APP_CONFIG);
   private readonly toastService = inject(ToastService);
   private readonly academyService = inject(AcademyService);
-  private readonly playerService = inject(PlayerService);
+
   public academies: AcademyProfile[] = [];
   public isLoading = false;
   public loadError = '';
 
-  public mediaUrl(value?: string | null): string { return this.playerService.imageUrl(value); }
+  public mediaUrl(value?: string | null): string {
+    return resolvePlatformImageUrl(value, this.config.apiBaseUrl);
+  }
 
   ngOnInit(): void {
     this.title.setTitle('الأكاديميات الرياضية المسجلة | الكورة لعبتنا');
@@ -37,6 +56,8 @@ export class AcademyListComponent implements OnInit {
   public loadAcademies(): void {
     this.isLoading = true;
     this.loadError = '';
+    this.cdr.markForCheck();
+
     this.academyService.getAcademies().subscribe({
       next: (res) => {
         this.isLoading = false;
@@ -44,17 +65,17 @@ export class AcademyListComponent implements OnInit {
           this.academies = res.data;
         } else {
           this.academies = [];
-          this.loadError = 'تعذر تحميل قائمة الأكاديميات. حاول مرة أخرى.';
+          this.loadError = ACADEMY_EMPTY_RESPONSE_ERROR;
           this.toastService.error(this.loadError);
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.academies = [];
-        this.loadError = err?.status === 0
-          ? 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.'
-          : 'حدث خطأ أثناء تحميل قائمة الأكاديميات. حاول مرة أخرى.';
+        this.loadError = resolveLoadErrorMessage(err, ACADEMY_LOAD_ERROR);
         this.toastService.error(this.loadError);
+        this.cdr.markForCheck();
       }
     });
   }

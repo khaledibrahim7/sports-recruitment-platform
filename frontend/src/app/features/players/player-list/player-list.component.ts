@@ -1,4 +1,13 @@
-import { Component, HostListener, OnDestroy, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  inject
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -8,20 +17,32 @@ import { PlayerService } from '../../../core/services/player.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookmarkService } from '../../../core/services/bookmark.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { PlayerPosition, PlayerPositionLabels, PublicPlayerProfile, handleImageFallback } from '../../../core/models/models';
+import {
+  PlayerPosition,
+  PlayerPositionLabels,
+  PublicPlayerProfile,
+  handleImageFallback,
+  resolveLoadErrorMessage
+} from '../../../core/models/models';
 import { VideoModalComponent } from '../../../shared/components/video-modal/video-modal.component';
 import { RadarChartComponent } from '../../../shared/components/radar-chart/radar-chart.component';
 import { TrialOfferModalComponent } from '../../../shared/components/trial-offer-modal/trial-offer-modal.component';
+
+const SEARCH_DEBOUNCE_MS = 300;
+const PLAYER_LOAD_ERROR = 'حدث خطأ أثناء تحميل دليل اللاعبين. حاول مرة أخرى.';
+const PLAYER_EMPTY_RESPONSE_ERROR = 'تعذر تحميل دليل اللاعبين. حاول مرة أخرى.';
 
 @Component({
   selector: 'app-player-list',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, VideoModalComponent, RadarChartComponent, TrialOfferModalComponent],
   templateUrl: './player-list.component.html',
-  styleUrls: ['./player-list.component.scss']
+  styleUrls: ['./player-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlayerListComponent implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly toastService = inject(ToastService);
@@ -47,10 +68,12 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     return this.players;
   }
 
-  public mediaUrl(value?: string | null): string { return this.playerService.imageUrl(value); }
+  public mediaUrl(value?: string | null): string {
+    return this.playerService.imageUrl(value);
+  }
 
-  public playerPositions = Object.keys(PlayerPositionLabels) as PlayerPosition[];
-  public playerPositionLabels = PlayerPositionLabels;
+  public readonly playerPositions = Object.keys(PlayerPositionLabels) as PlayerPosition[];
+  public readonly playerPositionLabels = PlayerPositionLabels;
 
   // Video Modal
   public isVideoModalOpen = false;
@@ -104,7 +127,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) return;
 
     this.searchSub = this.searchSubject.pipe(
-      debounceTime(300),
+      debounceTime(SEARCH_DEBOUNCE_MS),
       distinctUntilChanged()
     ).subscribe(() => {
       this.currentPage = 0;
@@ -133,7 +156,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
 
   public toggleBookmark(player: PublicPlayerProfile, event: Event): void {
     event.stopPropagation();
-    this.bookmarkService.toggleBookmark(player.id).subscribe();
+    this.bookmarkService.toggleBookmark(player.id).subscribe(() => this.cdr.markForCheck());
   }
 
   public isBookmarked(playerId: number): boolean {
@@ -143,6 +166,8 @@ export class PlayerListComponent implements OnInit, OnDestroy {
   public loadPlayers(): void {
     this.isLoading = true;
     this.loadError = '';
+    this.cdr.markForCheck();
+
     this.playerService.getPlayers(
       this.selectedPosition,
       this.age,
@@ -159,17 +184,17 @@ export class PlayerListComponent implements OnInit, OnDestroy {
           this.totalPlayers = res.data.totalElements;
         } else {
           this.players = [];
-          this.loadError = 'تعذر تحميل دليل اللاعبين. حاول مرة أخرى.';
+          this.loadError = PLAYER_EMPTY_RESPONSE_ERROR;
           this.toastService.error(this.loadError);
         }
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.isLoading = false;
         this.players = [];
-        this.loadError = err.status === 0
-          ? 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.'
-          : 'حدث خطأ أثناء تحميل دليل اللاعبين. حاول مرة أخرى.';
+        this.loadError = resolveLoadErrorMessage(err, PLAYER_LOAD_ERROR);
         this.toastService.error(this.loadError);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -197,7 +222,9 @@ export class PlayerListComponent implements OnInit, OnDestroy {
 
   public openVideo(player: PublicPlayerProfile): void {
     this.selectedVideoUrl = player.videoUrl || '';
-    this.selectedVideoUrls = player.videoUrls && player.videoUrls.length > 0 ? player.videoUrls : (player.videoUrl ? [player.videoUrl] : []);
+    this.selectedVideoUrls = player.videoUrls && player.videoUrls.length > 0
+      ? player.videoUrls
+      : (player.videoUrl ? [player.videoUrl] : []);
     this.selectedPlayerName = player.fullName;
     this.isVideoModalOpen = true;
   }

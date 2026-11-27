@@ -1,30 +1,28 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, shareReplay, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+import { RxCacheStore } from '../cache/rx-cache-store';
 import { ApiResponse, ClubProfile } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ClubService {
+  private static readonly LIST_CACHE_KEY = 'clubs:all';
   private readonly API_URL = '/api/v1/clubs';
   private readonly http = inject(HttpClient);
-  private clubsCache$: Observable<ApiResponse<ClubProfile[]>> | null = null;
+  private readonly cache = RxCacheStore.withTtl<ApiResponse<ClubProfile[]>>(60_000);
 
   public getClubs(forceRefresh = false): Observable<ApiResponse<ClubProfile[]>> {
-    if (forceRefresh || !this.clubsCache$) {
-      this.clubsCache$ = this.http.get<ApiResponse<ClubProfile[]>>(this.API_URL).pipe(
-        tap({
-          error: () => { this.clubsCache$ = null; }
-        }),
-        shareReplay({ bufferSize: 1, refCount: false })
-      );
-    }
-    return this.clubsCache$;
+    return this.cache.getOrCreate(
+      ClubService.LIST_CACHE_KEY,
+      () => this.http.get<ApiResponse<ClubProfile[]>>(this.API_URL),
+      forceRefresh
+    );
   }
 
   public invalidateCache(): void {
-    this.clubsCache$ = null;
+    this.cache.clear();
   }
 
   public getClubById(id: number): Observable<ApiResponse<ClubProfile>> {

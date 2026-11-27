@@ -1,10 +1,20 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  HttpEvent,
+  HttpHandlerFn,
+  HttpInterceptorFn,
+  HttpRequest
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, switchMap, throwError } from 'rxjs';
+import { APP_CONFIG } from '../config/app-config';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
-import { APP_CONFIG } from '../config/app-config';
+import { resolveApiRequestContext } from './api-request.matcher';
+
+const SESSION_EXPIRED_MESSAGE = 'انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.';
+const FORBIDDEN_ACTION_MESSAGE = 'غير مسموح لك بتنفيذ هذا الإجراء حسب صلاحيات حسابك.';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
@@ -14,30 +24,43 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const baseOrigin = config.apiBaseUrl
-        ? new URL(config.apiBaseUrl).origin
-        : (typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
-      const requestUrl = new URL(req.url, baseOrigin);
-      const isApiRequest = typeof window !== 'undefined' && requestUrl.origin === baseOrigin && requestUrl.pathname.startsWith('/api/');
-      const isAuthEndpoint = requestUrl.pathname.startsWith('/api/v1/auth/');
-
-      if (isApiRequest && error.status === 401 && !isAuthEndpoint && authService.isLoggedIn()) {
-        return authService.refreshSession().pipe(
-          catchError(() => {
-            authService.clearSession();
-            toastService.warning('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.');
-            router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
-            return throwError(() => error);
-          }),
-          switchMap(() => next(req.clone({ withCredentials: true })))
-        );
+      const context = resolveApiRequestContext(req.url, config);
+      if (!context.isTrustedApiRequest || context.isAuthLifecycleEndpoint) {
+        return throwError(() => error);
       }
 
-      if (isApiRequest && error.status === 403 && !isAuthEndpoint) {
-        toastService.error('غير مسموح لك بتنفيذ هذا الإجراء حسب صلاحيات حسابك.');
+      if (error.status === 401 && authService.isLoggedIn()) {
+        return handleUnauthorizedError(req, next, error, authService, toastService, router);
+      }
+
+      if (error.status === 403) {
+        handleForbiddenError(toastService);
       }
 
       return throwError(() => error);
     })
   );
 };
+
+function handleUnauthorizedError(
+  req: HttpRequest<unknown>,
+  next: HttpHandlerFn,
+  originalError: HttpErrorResponse,
+  authService: AuthService,
+  toastService: ToastService,
+  router: Router
+): Observable<HttpEvent<unknown>> {
+  return authService.refreshSession().pipe(
+    catchError(() => {
+      authService.clearSession();
+      toastService.warning(SESSION_EXPIRED_MESSAGE);
+      router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+      return throwError(() => originalError);
+    }),
+    switchMap(() => next(req.clone({ withCredentials: true })))
+  );
+}
+
+function handleForbiddenError(toastService: ToastService): void {
+  toastService.error(FORBIDDEN_ACTION_MESSAGE);
+}

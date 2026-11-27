@@ -1,4 +1,13 @@
-import { Component, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  Output,
+  inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TrialOfferService } from '../../../core/services/trial-offer.service';
@@ -7,6 +16,7 @@ import { TrialOfferService } from '../../../core/services/trial-offer.service';
   selector: 'app-trial-offer-modal',
   standalone: true,
   imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen) {
       <div class="modal-backdrop" (click)="onClose()">
@@ -123,6 +133,7 @@ export class TrialOfferModalComponent {
   public details = '';
 
   private readonly trialOfferService = inject(TrialOfferService);
+  private readonly cdr = inject(ChangeDetectorRef);
   public isSubmitting = false;
   public successMessage = '';
   public errorMessage = '';
@@ -143,12 +154,14 @@ export class TrialOfferModalComponent {
     this.isSubmitting = true;
     this.errorMessage = '';
     this.successMessage = '';
+    this.cdr.markForCheck();
 
     this.trialOfferService.sendOffer(this.playerId, this.trialDate, this.location.trim(), this.details.trim()).subscribe({
       next: (res) => {
         this.isSubmitting = false;
         if (res.success) {
           this.successMessage = 'تم إرسال دعوة المعايشة والاختبار للاعب بنجاح!';
+          this.cdr.markForCheck();
           setTimeout(() => {
             this.onClose();
           }, 1500);
@@ -157,6 +170,7 @@ export class TrialOfferModalComponent {
       error: (err) => {
         this.isSubmitting = false;
         this.errorMessage = err.error?.message || 'فشل إرسال الطلب، يرجى المحاولة مجدداً.';
+        this.cdr.markForCheck();
       }
     });
   }

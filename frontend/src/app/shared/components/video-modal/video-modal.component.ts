@@ -1,44 +1,141 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, HostListener, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
+
+export type VideoSourceType = 'youtube' | 'drive' | 'vimeo' | 'direct' | 'hosted' | 'unknown';
 
 export interface VideoItem {
   rawUrl: string;
   youtubeId: string | null;
   thumbnailUrl: string | null;
   label: string;
-  type: 'youtube' | 'drive' | 'vimeo' | 'direct' | 'hosted' | 'unknown';
+  type: VideoSourceType;
+  embedUrl?: string | null;
 }
 
-export function parseSupportedVideoUrl(input: string): Pick<VideoItem, 'youtubeId' | 'thumbnailUrl' | 'type'> | null {
-  if (input.startsWith('platform-video:') && input.length > 'platform-video:'.length) {
-    return { youtubeId: null, thumbnailUrl: null, type: 'hosted' };
-  }
-  let url: URL;
-  try { url = new URL(input); } catch { return null; }
-  if (url.protocol !== 'https:') return null;
-  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+export type ParsedVideoSpec = Pick<VideoItem, 'youtubeId' | 'thumbnailUrl' | 'type' | 'embedUrl'>;
 
-  if (['youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host)) {
+interface VideoProviderStrategy {
+  tryParse(url: URL, normalizedHost: string): ParsedVideoSpec | null;
+}
+
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'youtu.be']);
+const YOUTUBE_ID_PATTERN = /^[\w-]{11}$/;
+const DIRECT_VIDEO_EXTENSION_PATTERN = /\.(mp4|webm|ogg|mov|m4v)$/i;
+
+const youTubeProviderStrategy: VideoProviderStrategy = {
+  tryParse(url: URL, host: string): ParsedVideoSpec | null {
+    if (!YOUTUBE_HOSTS.has(host)) return null;
+
     let id: string | null = null;
-    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] ?? null;
-    else if (url.pathname === '/watch') id = url.searchParams.get('v');
-    else if (/^\/(embed|v|shorts|live)\//.test(url.pathname)) id = url.pathname.split('/')[2] ?? null;
-    if (!id || !/^[\w-]{11}$/.test(id)) return null;
-    return { youtubeId: id, thumbnailUrl: `https://img.youtube.com/vi/${id}/hqdefault.jpg`, type: 'youtube' };
+    if (host === 'youtu.be') {
+      id = url.pathname.split('/').filter(Boolean)[0] ?? null;
+    } else if (url.pathname === '/watch') {
+      id = url.searchParams.get('v');
+    } else if (/^\/(embed|v|shorts|live)\//.test(url.pathname)) {
+      id = url.pathname.split('/')[2] ?? null;
+    }
+
+    if (!id || !YOUTUBE_ID_PATTERN.test(id)) return null;
+
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+    const embedUrl =
+      `https://www.youtube-nocookie.com/embed/${id}` +
+      `?autoplay=1&rel=0&controls=1&showinfo=0` +
+      `&iv_load_policy=3&disablekb=0&fs=1&playsinline=1&color=white` +
+      `&enablejsapi=0&origin=${encodeURIComponent(origin)}`;
+
+    return {
+      youtubeId: id,
+      thumbnailUrl: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+      type: 'youtube',
+      embedUrl
+    };
   }
-  if (host === 'drive.google.com') {
+};
+
+const googleDriveProviderStrategy: VideoProviderStrategy = {
+  tryParse(url: URL, host: string): ParsedVideoSpec | null {
+    if (host !== 'drive.google.com') return null;
     const id = url.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1];
-    return id ? { youtubeId: null, thumbnailUrl: null, type: 'drive' } : null;
+    if (!id) return null;
+    return {
+      youtubeId: null,
+      thumbnailUrl: null,
+      type: 'drive',
+      embedUrl: `https://drive.google.com/file/d/${id}/preview?usp=sharing`
+    };
   }
-  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+};
+
+const vimeoProviderStrategy: VideoProviderStrategy = {
+  tryParse(url: URL, host: string): ParsedVideoSpec | null {
+    if (host !== 'vimeo.com' && host !== 'player.vimeo.com') return null;
     const id = url.pathname.match(/^\/(?:video\/)?(\d+)(?:\/|$)/)?.[1];
-    return id ? { youtubeId: null, thumbnailUrl: null, type: 'vimeo' } : null;
+    if (!id) return null;
+    return {
+      youtubeId: null,
+      thumbnailUrl: null,
+      type: 'vimeo',
+      embedUrl: `https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0&color=C9974A`
+    };
   }
-  if (/\.(mp4|webm|ogg|mov|m4v)$/i.test(url.pathname)) {
-    return { youtubeId: null, thumbnailUrl: null, type: 'direct' };
+};
+
+const directMediaProviderStrategy: VideoProviderStrategy = {
+  tryParse(url: URL): ParsedVideoSpec | null {
+    if (!DIRECT_VIDEO_EXTENSION_PATTERN.test(url.pathname)) return null;
+    return {
+      youtubeId: null,
+      thumbnailUrl: null,
+      type: 'direct',
+      embedUrl: null
+    };
   }
+};
+
+const VIDEO_PROVIDER_STRATEGIES: readonly VideoProviderStrategy[] = [
+  youTubeProviderStrategy,
+  googleDriveProviderStrategy,
+  vimeoProviderStrategy,
+  directMediaProviderStrategy
+];
+
+/**
+ * Evaluates a candidate video URL against the Chain of Responsibility of trusted video providers.
+ */
+export function parseSupportedVideoUrl(input: string): ParsedVideoSpec | null {
+  if (input.startsWith('platform-video:') && input.length > 'platform-video:'.length) {
+    return { youtubeId: null, thumbnailUrl: null, type: 'hosted', embedUrl: null };
+  }
+
+  let url: URL;
+  try {
+    url = new URL(input);
+  } catch {
+    return null;
+  }
+
+  if (url.protocol !== 'https:') return null;
+  const normalizedHost = url.hostname.toLowerCase().replace(/^www\./, '');
+
+  for (const strategy of VIDEO_PROVIDER_STRATEGIES) {
+    const match = strategy.tryParse(url, normalizedHost);
+    if (match) return match;
+  }
+
   return null;
 }
 
@@ -47,28 +144,31 @@ export function parseSupportedVideoUrl(input: string): Pick<VideoItem, 'youtubeI
   standalone: true,
   imports: [CommonModule],
   templateUrl: './video-modal.component.html',
-  styleUrls: ['./video-modal.component.scss']
+  styleUrls: ['./video-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class VideoModalComponent implements OnChanges {
   @Input() isOpen = false;
-  @Input() videoUrl: string = '';
+  @Input() videoUrl = '';
   @Input() videoUrls: string[] = [];
-  @Input() playerName: string = '';
+  @Input() playerName = '';
   @Output() close = new EventEmitter<void>();
 
   public safeEmbedUrl: SafeResourceUrl | null = null;
-  public isDirectVideo: boolean = false;
+  public isDirectVideo = false;
   public selectedIndex = 0;
-  public currentRawUrl: string = '';
+  public currentRawUrl = '';
   public videoItems: VideoItem[] = [];
-  public get activeVideoList(): string[] { return this.videoItems.map(item => item.rawUrl); }
-
-  // Poster (thumbnail) shown before play
   public showPoster = true;
   public currentThumbnail: string | null = null;
 
+  public get activeVideoList(): string[] {
+    return this.videoItems.map((item) => item.rawUrl);
+  }
+
   private readonly sanitizer = inject(DomSanitizer);
   private readonly http = inject(HttpClient);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   public onPosterThumbError(event: Event): void {
     const img = event.target as HTMLImageElement | null;
@@ -88,10 +188,7 @@ export class VideoModalComponent implements OnChanges {
     if (this.videoItems.length > 0) {
       this.selectVideo(0);
     } else {
-      this.currentRawUrl = '';
-      this.safeEmbedUrl = null;
-      this.isDirectVideo = false;
-      this.currentThumbnail = null;
+      this.resetPlaybackState();
     }
   }
 
@@ -100,26 +197,17 @@ export class VideoModalComponent implements OnChanges {
     this.showPoster = true;
     this.isDirectVideo = false;
     this.safeEmbedUrl = null;
+
     const item = this.videoItems[index];
-    if (item) {
-      this.currentRawUrl = item.rawUrl;
-      this.currentThumbnail = item.thumbnailUrl;
-      if (item.type === 'hosted') {
-        const key = item.rawUrl.substring('platform-video:'.length);
-        this.safeEmbedUrl = null;
-        this.isDirectVideo = false;
-        this.http.get<{ success: boolean; data: string }>('/api/v1/players/videos', { params: { key } }).subscribe({
-          next: (res) => {
-            if (this.selectedIndex === index && res.success) {
-              this.currentRawUrl = res.data;
-              this.isDirectVideo = true;
-            }
-          },
-          error: () => { if (this.selectedIndex === index) this.currentRawUrl = ''; }
-        });
-      } else {
-        this.processVideoItem(item);
-      }
+    if (!item) return;
+
+    this.currentRawUrl = item.rawUrl;
+    this.currentThumbnail = item.thumbnailUrl;
+
+    if (item.type === 'hosted') {
+      this.resolveHostedVideoStream(item, index);
+    } else {
+      this.applyParsedPlaybackMode(item);
     }
   }
 
@@ -137,12 +225,44 @@ export class VideoModalComponent implements OnChanges {
     if (this.isOpen) this.closeModal();
   }
 
-  // ── Build de-duplicated list with metadata ──
+  private resetPlaybackState(): void {
+    this.currentRawUrl = '';
+    this.safeEmbedUrl = null;
+    this.isDirectVideo = false;
+    this.currentThumbnail = null;
+  }
+
+  private resolveHostedVideoStream(item: VideoItem, index: number): void {
+    const key = item.rawUrl.substring('platform-video:'.length);
+    this.http.get<{ success: boolean; data: string }>('/api/v1/players/videos', { params: { key } }).subscribe({
+      next: (res) => {
+        if (this.selectedIndex === index && res.success) {
+          this.currentRawUrl = res.data;
+          this.isDirectVideo = true;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        if (this.selectedIndex === index) {
+          this.currentRawUrl = '';
+          this.cdr.markForCheck();
+        }
+      }
+    });
+  }
+
+  private applyParsedPlaybackMode(item: VideoItem): void {
+    if (item.type === 'direct') {
+      this.isDirectVideo = true;
+      return;
+    }
+    if (item.embedUrl) {
+      this.safeEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(item.embedUrl);
+    }
+  }
+
   private buildVideoItems(): void {
-    const items: VideoItem[] = [];
-
     const rawList: string[] = [];
-
     if (this.videoUrls && this.videoUrls.length > 0) {
       rawList.push(...this.videoUrls);
     }
@@ -150,66 +270,29 @@ export class VideoModalComponent implements OnChanges {
       rawList.push(this.videoUrl.trim());
     }
 
-    let counter = 1;
+    const items: VideoItem[] = [];
     const seen = new Set<string>();
-    for (const u of rawList) {
-      if (!u?.trim()) continue;
-      const trimmed = u.trim();
-      const dedupeKey = trimmed;
-      if (seen.has(dedupeKey)) continue;
-      seen.add(dedupeKey);
-      items.push(this.parseVideoItem(trimmed, counter++));
+    let counter = 1;
+
+    for (const raw of rawList) {
+      const trimmed = raw?.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      items.push(this.toVideoItem(trimmed, counter++));
     }
 
     this.videoItems = items;
   }
 
-  private parseVideoItem(url: string, idx: number): VideoItem {
+  private toVideoItem(url: string, idx: number): VideoItem {
     const parsed = parseSupportedVideoUrl(url);
     return {
       rawUrl: url,
       youtubeId: parsed?.youtubeId ?? null,
       thumbnailUrl: parsed?.thumbnailUrl ?? null,
       label: `مقطع ${idx}`,
-      type: parsed?.type ?? 'unknown'
+      type: parsed?.type ?? 'unknown',
+      embedUrl: parsed?.embedUrl ?? null
     };
-  }
-
-  private processVideoItem(item: VideoItem): void {
-    this.isDirectVideo = false;
-    this.safeEmbedUrl = null;
-
-    switch (item.type) {
-      case 'youtube': {
-        // Use youtube-nocookie.com for privacy + hide all branding
-        const embedUrl = `https://www.youtube-nocookie.com/embed/${item.youtubeId}`
-          + `?autoplay=1&rel=0&controls=1&showinfo=0`
-          + `&iv_load_policy=3&disablekb=0&fs=1&playsinline=1&color=white`
-          + `&enablejsapi=0&origin=${encodeURIComponent(window.location.origin)}`;
-        this.safeEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
-        break;
-      }
-      case 'drive': {
-        const id = new URL(item.rawUrl).pathname.match(/^\/file\/d\/([\w-]+)/)?.[1];
-        if (!id) break;
-        const embedUrl = `https://drive.google.com/file/d/${id}/preview?usp=sharing`;
-        this.safeEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
-        break;
-      }
-      case 'vimeo': {
-        const id = new URL(item.rawUrl).pathname.match(/^\/(?:video\/)?(\d+)/)?.[1];
-        if (!id) break;
-        const embedUrl = `https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0&color=C9974A`;
-        this.safeEmbedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
-        break;
-      }
-      case 'direct': {
-        this.isDirectVideo = true;
-        break;
-      }
-      default: {
-        this.safeEmbedUrl = null;
-      }
-    }
   }
 }

@@ -1,5 +1,4 @@
 <div class="home-wrapper">
-  <!-- Hero Section -->
   <section class="hero-section">
     <div class="hero-overlay"></div>
     <div class="container hero-container">
@@ -8,83 +7,111 @@
           @if (userRole() === 'PLAYER') {
             <div class="hero-tag">
               <i class="fa-solid fa-id-card text-gold"></i>
-              <span>السجل الفني والبدني للاعب: <strong>{{ userDisplayName() }}</strong></span>
+              <span>
+                {{ i18n.isRtl() ? 'السجل الفني والبدني للاعب:' : 'Player Athletic Record:' }}
+                <strong>{{ userDisplayName() }}</strong>
+              </span>
             </div>
             <h1 class="hero-title">
-              إدارة السيرة الكروية <span class="highlight">والمقاطع التحليلية</span>
+              {{ i18n.isRtl() ? 'إدارة السيرة الكروية' : 'Manage Your Athletic Profile' }}
+              <span class="highlight">{{ i18n.isRtl() ? 'والمقاطع التحليلية' : '& Performance Clips' }}</span>
             </h1>
             <p class="hero-subtitle">
-              تحديث المؤشرات البدنية، إضافة المقاطع المهارية والتكتيكية، ومتابعة دعوات المعايشة الواردة من الأندية والأكاديميات.
+              {{ i18n.isRtl()
+                ? 'تحديث المؤشرات البدنية، إضافة المقاطع المهارية والتكتيكية، ومتابعة دعوات المعايشة الواردة من الأندية والأكاديميات.'
+                : 'Update your physical metrics, attach tactical performance clips, and track trial invitations from clubs and academies.' }}
             </p>
             <div class="hero-actions justify-content-center">
               <a routerLink="/profile" class="btn btn-primary btn-lg">
-                <i class="fa-solid fa-sliders"></i> إدارة الملف الشخصي
+                <i class="fa-solid fa-sliders"></i>
+                {{ i18n.isRtl() ? 'إدارة الملف الشخصي' : 'Manage Profile' }}
               </a>
               <a routerLink="/players" class="btn btn-outline btn-lg">
-                <i class="fa-solid fa-users"></i> دليل اللاعبين
+                <i class="fa-solid fa-users"></i>
+                {{ i18n.isRtl() ? 'دليل اللاعبين' : 'Players Directory' }}
               </a>
             </div>
           } @else if (userRole() === 'ACADEMY') {
             <div class="hero-tag">
               <i class="fa-solid fa-graduation-cap text-gold"></i>
-              <span>لوحة الأكاديمية: <strong>{{ userDisplayName() }}</strong></span>
+              <span>
+                {{ i18n.isRtl() ? 'لوحة الأكاديمية:' : 'Academy Console:' }}
+                <strong>{{ userDisplayName() }}</strong>
+              </span>
             </div>
             <h1 class="hero-title">
-              استكشاف وتقييم <span class="highlight">العناصر الواعدة</span>
+              {{ i18n.isRtl() ? 'استكشاف وتقييم' : 'Discover & Evaluate' }}
+              <span class="highlight">{{ i18n.isRtl() ? 'العناصر الواعدة' : 'Promising Talent' }}</span>
             </h1>
             <p class="hero-subtitle">
-              تصفح السجلات الفنية للاعبين الشبان، معاينة الأداء الراداري، وتنسيق فترات الاختبار والمعايشة الميدانية.
+              {{ i18n.isRtl()
+                ? 'تصفح السجلات الفنية للاعبين الشبان، معاينة الأداء الراداري، وتنسيق فترات الاختبار والمعايشة الميدانية.'
+                : 'Browse youth technical records, inspect radar performance metrics, and coordinate field trial assessments.' }}
             </p>
             <div class="hero-actions justify-content-center">
               <a routerLink="/players" class="btn btn-primary btn-lg">
-                <i class="fa-solid fa-users"></i> دليل اللاعبين
+                <i class="fa-solid fa-users"></i>
+                {{ i18n.isRtl() ? 'دليل اللاعبين' : 'Players Directory' }}
               </a>
               <a routerLink="/profile" class="btn btn-outline btn-lg">
-                <i class="fa-solid fa-id-card"></i> السجل الرسمي
+                <i class="fa-solid fa-id-card"></i>
+                {{ i18n.isRtl() ? 'السجل الرسمي' : 'Official Record' }}
               </a>
             </div>
           } @else if (userRole() === 'CLUB') {
             <div class="hero-tag">
               <i class="fa-solid fa-shield-halved text-gold"></i>
-              <span>منظومة التكشيف الفني: <strong>{{ userDisplayName() }}</strong></span>
+              <span>
+                {{ i18n.isRtl() ? 'منظومة التكشيف الفني:' : 'Club Scouting Console:' }}
+                <strong>{{ userDisplayName() }}</strong>
+              </span>
             </div>
             <h1 class="hero-title">
-              منظومة التكشيف <span class="highlight">والتقييم الميداني</span>
+              {{ i18n.isRtl() ? 'منظومة التكشيف' : 'Technical Scouting' }}
+              <span class="highlight">{{ i18n.isRtl() ? 'والتقييم الميداني' : '& Field Assessment' }}</span>
             </h1>
             <p class="hero-subtitle">
-              تصفية العناصر حسب المراكز الأساسية والثانوية، تحليل مؤشرات الأداء، وإرسال طلبات المعايشة الرسمية.
+              {{ i18n.isRtl()
+                ? 'تصفية العناصر حسب المراكز الأساسية والثانوية، تحليل مؤشرات الأداء، وإرسال طلبات المعايشة الرسمية.'
+                : 'Filter players by primary and secondary positions, analyze performance metrics, and dispatch official trial invitations.' }}
             </p>
             <div class="hero-actions justify-content-center">
               <a routerLink="/players" class="btn btn-primary btn-lg">
-                <i class="fa-solid fa-users"></i> دليل اللاعبين
+                <i class="fa-solid fa-users"></i>
+                {{ i18n.isRtl() ? 'دليل اللاعبين' : 'Players Directory' }}
               </a>
               <a routerLink="/profile" class="btn btn-outline btn-lg">
-                <i class="fa-solid fa-shield"></i> ملف النادي
+                <i class="fa-solid fa-shield"></i>
+                {{ i18n.isRtl() ? 'ملف النادي' : 'Club Profile' }}
               </a>
             </div>
           }
         } @else {
           <div class="hero-tag">
             <i class="fa-solid fa-shield-halved text-gold"></i>
-            <span>المنظومة الرقمية لتكشيف واستكشاف المواهب الرياضية</span>
+            <span>{{ i18n.isRtl() ? 'المنظومة الرقمية لتكشيف واستكشاف المواهب الرياضية' : 'National Digital Platform for Sports Scouting & Talent Discovery' }}</span>
           </div>
           <h1 class="hero-title">
-            الربط المباشر بين <span class="highlight">اللاعبين والأكاديميات والأندية</span>
+            {{ i18n.isRtl() ? 'الربط المباشر بين' : 'Direct Connection Between' }}
+            <span class="highlight">{{ i18n.isRtl() ? 'اللاعبين والأكاديميات والأندية' : 'Players, Academies & Clubs' }}</span>
           </h1>
           <p class="hero-subtitle">
-            منصة تقنية متخصصة في توثيق السجلات البدنية والفنية للاعبين وتسهيل عمليات التكشيف الفني وفق أعلى المعايير.
+            {{ i18n.isRtl()
+              ? 'منصة متخصصة في توثيق السجلات البدنية والفنية للاعبين وتسهيل عمليات التكشيف الفني وفق أعلى المعايير.'
+              : 'Dedicated platform documenting verified physical and technical player records and streamlining official talent recruitment.' }}
           </p>
           <div class="hero-actions justify-content-center">
             <a routerLink="/register" class="btn btn-primary btn-lg">
-              <i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد
+              <i class="fa-solid fa-user-plus"></i>
+              {{ i18n.isRtl() ? 'إنشاء حساب جديد' : 'Create Account' }}
             </a>
             <a routerLink="/players" class="btn btn-outline btn-lg">
-              <i class="fa-solid fa-users"></i> دليل اللاعبين
+              <i class="fa-solid fa-users"></i>
+              {{ i18n.isRtl() ? 'دليل اللاعبين' : 'Players Directory' }}
             </a>
           </div>
         }
 
-        <!-- Dynamic Real Statistics Bar -->
         <div class="hero-stats-wrapper mt-4">
           <div class="stats-grid">
             <div class="stat-card">
@@ -93,7 +120,7 @@
               </div>
               <div class="stat-content">
                 <span class="number">{{ registeredPlayerCount }}</span>
-                <span class="label">لاعب مسجل</span>
+                <span class="label">{{ i18n.isRtl() ? 'لاعب مسجل' : 'Registered Players' }}</span>
               </div>
             </div>
 
@@ -103,7 +130,7 @@
               </div>
               <div class="stat-content">
                 <span class="number">{{ featuredAcademies.length }}</span>
-                <span class="label">أكاديمية مسجلة</span>
+                <span class="label">{{ i18n.isRtl() ? 'أكاديمية مسجلة' : 'Registered Academies' }}</span>
               </div>
             </div>
 
@@ -113,18 +140,21 @@
               </div>
               <div class="stat-content">
                 <span class="number">{{ featuredClubs.length }}</span>
-                <span class="label">نادي رياضي</span>
+                <span class="label">{{ i18n.isRtl() ? 'نادي رياضي' : 'Sports Clubs' }}</span>
               </div>
             </div>
-
           </div>
           @if (isLoadingFeatured) {
-            <p class="text-muted mt-2" role="status">جارٍ تحميل بيانات المنصة…</p>
+            <p class="text-muted mt-2" role="status">
+              {{ i18n.isRtl() ? 'جارٍ تحميل بيانات المنصة…' : 'Loading platform data…' }}
+            </p>
           }
           @if (featuredLoadError) {
             <div class="alert alert-warning mt-2" role="alert">
               {{ featuredLoadError }}
-              <button type="button" class="btn btn-outline btn-sm ms-2" (click)="reloadFeaturedData()">إعادة المحاولة</button>
+              <button type="button" class="btn btn-outline btn-sm ms-2" (click)="reloadFeaturedData()">
+                {{ i18n.isRtl() ? 'إعادة المحاولة' : 'Try Again' }}
+              </button>
             </div>
           }
         </div>
@@ -132,78 +162,100 @@
     </div>
   </section>
 
-  <!-- Modern Bento Box Grid Section -->
   <section class="bento-section section-padding">
     <div class="container">
       <div class="section-header text-center">
-        <h2>منظومة التكشيف والاستكشاف الرياضي</h2>
-        <p>بنية رقمية متكاملة لربط كافة أطراف المنظومة الرياضية</p>
+        <h2>{{ i18n.isRtl() ? 'منظومة التكشيف والاستكشاف الرياضي' : 'Sports Scouting & Discovery Ecosystem' }}</h2>
+        <p>{{ i18n.isRtl() ? 'بنية رقمية متكاملة لربط كافة أطراف المنظومة الرياضية' : 'Integrated digital infrastructure connecting all stakeholders of the sports ecosystem' }}</p>
       </div>
 
       <div class="bento-grid">
-        <!-- Bento Tile 1: Scouting Database (Large 2-column span) -->
         <div class="glass-card bento-tile bento-tile-large">
-          <div class="tile-badge"><i class="fa-solid fa-magnifying-glass text-primary"></i> تصفية متقدمة</div>
-          <h3>دليل اللاعبين والتحليل الفني</h3>
-          <p>تتيح لك المنظومة تصفية العناصر حسب المراكز الأساسية والثانوية مع التحليل الراداري للقدرات وتصفح المقاطع التحليلية المباشرة.</p>
+          <div class="tile-badge">
+            <i class="fa-solid fa-magnifying-glass text-primary"></i>
+            {{ i18n.isRtl() ? 'تصفية متقدمة' : 'Advanced Filtering' }}
+          </div>
+          <h3>{{ i18n.isRtl() ? 'دليل اللاعبين والتحليل الفني' : 'Players Directory & Technical Analytics' }}</h3>
+          <p>
+            {{ i18n.isRtl()
+              ? 'تتيح لك المنظومة تصفية العناصر حسب المراكز الأساسية والثانوية مع التحليل الراداري للقدرات وتصفح المقاطع التحليلية المباشرة.'
+              : 'Filter athletes by primary and secondary positions with radar capability analytics and verified performance clips.' }}
+          </p>
           <div class="tile-preview-tags">
-            <span class="tag-pill"><i class="fa-solid fa-check text-primary"></i> البحث بالمراكز</span>
-            <span class="tag-pill"><i class="fa-solid fa-check text-primary"></i> رادار القدرات البدنية</span>
-            <span class="tag-pill"><i class="fa-solid fa-check text-primary"></i> مقاطع الفيديو HD</span>
+            <span class="tag-pill"><i class="fa-solid fa-check text-primary"></i> {{ i18n.isRtl() ? 'البحث بالمراكز' : 'Position Filtering' }}</span>
+            <span class="tag-pill"><i class="fa-solid fa-check text-primary"></i> {{ i18n.isRtl() ? 'رادار القدرات البدنية' : 'Capability Radar' }}</span>
+            <span class="tag-pill"><i class="fa-solid fa-check text-primary"></i> {{ i18n.isRtl() ? 'مقاطع الفيديو HD' : 'HD Performance Clips' }}</span>
           </div>
           <a routerLink="/players" class="btn btn-primary btn-sm mt-3">
-            <i class="fa-solid fa-users"></i> دليل اللاعبين
+            <i class="fa-solid fa-users"></i> {{ i18n.isRtl() ? 'دليل اللاعبين' : 'Players Directory' }}
           </a>
         </div>
 
-        <!-- Bento Tile 2: Trial Offers Engine -->
         <div class="glass-card bento-tile">
-          <div class="tile-badge"><i class="fa-solid fa-paper-plane text-secondary"></i> المعايشة الميدانية</div>
-          <h3>طلبات المعايشة الرسمية</h3>
-          <p>إرسال ومتابعة طلبات الاختبارات الميدانية بين الأندية واللاعبين بنظام إشعارات فوري ومباشر.</p>
+          <div class="tile-badge">
+            <i class="fa-solid fa-paper-plane text-secondary"></i>
+            {{ i18n.isRtl() ? 'المعايشة الميدانية' : 'Field Trials' }}
+          </div>
+          <h3>{{ i18n.isRtl() ? 'طلبات المعايشة الرسمية' : 'Official Trial Invitations' }}</h3>
+          <p>
+            {{ i18n.isRtl()
+              ? 'إرسال ومتابعة طلبات الاختبارات الميدانية بين الأندية واللاعبين بنظام إشعارات فوري ومباشر.'
+              : 'Send and track official field trial invitations between clubs, academies, and players with direct notifications.' }}
+          </p>
           <a routerLink="/players" class="btn btn-outline btn-sm mt-3">
-            <i class="fa-solid fa-paper-plane"></i> إرسال طلب معايشة
+            <i class="fa-solid fa-paper-plane"></i> {{ i18n.isRtl() ? 'إرسال طلب معايشة' : 'Send Trial Invitation' }}
           </a>
         </div>
 
-        <!-- Bento Tile 3: Scouts Watchlist -->
         <div class="glass-card bento-tile">
-          <div class="tile-badge"><i class="fa-solid fa-bookmark text-gold"></i> المتابعة الفنية</div>
-          <h3>قائمة متابعة الكشافين</h3>
-          <p>حفظ العناصر المتميزة في قائمة متابعة خاصة بمسؤولي الأندية والأكاديميات لمتابعة تطورهم.</p>
+          <div class="tile-badge">
+            <i class="fa-solid fa-bookmark text-gold"></i>
+            {{ i18n.isRtl() ? 'المتابعة الفنية' : 'Scouting Watchlist' }}
+          </div>
+          <h3>{{ i18n.isRtl() ? 'قائمة متابعة الكشافين' : 'Scouts Watchlist' }}</h3>
+          <p>
+            {{ i18n.isRtl()
+              ? 'حفظ العناصر المتميزة في قائمة متابعة خاصة بمسؤولي الأندية والأكاديميات لمتابعة تطورهم.'
+              : 'Bookmark standout athletes into a dedicated watchlist for club and academy officials to track development.' }}
+          </p>
           <a routerLink="/profile" class="btn btn-outline btn-sm mt-3">
-            <i class="fa-solid fa-bookmark"></i> قائمة المتابعة
+            <i class="fa-solid fa-bookmark"></i> {{ i18n.isRtl() ? 'قائمة المتابعة' : 'Watchlist' }}
           </a>
         </div>
 
-        <!-- Bento Tile 4: Institutions Network (Large 2-column span) -->
         <div class="glass-card bento-tile bento-tile-large">
-          <div class="tile-badge"><i class="fa-solid fa-building-columns text-gold"></i> الشبكة الرياضية</div>
-          <h3>دليل الأكاديميات والأندية</h3>
-          <p>تصفح ملفات الأكاديميات والأندية المسجلة للتواصل واستكشاف فرص الاستقطاب.</p>
+          <div class="tile-badge">
+            <i class="fa-solid fa-building-columns text-gold"></i>
+            {{ i18n.isRtl() ? 'الشبكة الرياضية' : 'Institutions Network' }}
+          </div>
+          <h3>{{ i18n.isRtl() ? 'دليل الأكاديميات والأندية' : 'Academies & Clubs Directory' }}</h3>
+          <p>
+            {{ i18n.isRtl()
+              ? 'تصفح ملفات الأكاديميات والأندية المسجلة للتواصل واستكشاف فرص الاستقطاب.'
+              : 'Explore verified profiles of registered academies and clubs to connect and discover recruitment opportunities.' }}
+          </p>
           <div class="tile-preview-tags">
-            <span class="tag-pill"><i class="fa-solid fa-check text-gold"></i> ملفات أكاديميات مسجلة</span>
-            <span class="tag-pill"><i class="fa-solid fa-check text-gold"></i> ملفات أندية مسجلة</span>
+            <span class="tag-pill"><i class="fa-solid fa-check text-gold"></i> {{ i18n.isRtl() ? 'ملفات أكاديميات مسجلة' : 'Verified Academies' }}</span>
+            <span class="tag-pill"><i class="fa-solid fa-check text-gold"></i> {{ i18n.isRtl() ? 'ملفات أندية مسجلة' : 'Verified Clubs' }}</span>
           </div>
           <a routerLink="/academies" class="btn btn-outline btn-sm mt-3">
-            <i class="fa-solid fa-building-columns"></i> تصفح المؤسسات
+            <i class="fa-solid fa-building-columns"></i> {{ i18n.isRtl() ? 'تصفح المؤسسات' : 'Browse Institutions' }}
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Recent Registered Players Showcase -->
   @if (featuredPlayers.length > 0) {
     <section class="players-showcase section-padding bg-alt">
       <div class="container">
         <div class="section-header flex-between">
           <div>
-            <h2>أحدث العناصر المضافة</h2>
-            <p>تصفح السجلات الفنية المضافة حديثاً لفرق التكشيف</p>
+            <h2>{{ i18n.isRtl() ? 'أحدث العناصر المضافة' : 'Recently Registered Athletes' }}</h2>
+            <p>{{ i18n.isRtl() ? 'تصفح السجلات الفنية المضافة حديثاً لفرق التكشيف' : 'Browse the latest technical profiles added for scouting teams' }}</p>
           </div>
           <a routerLink="/players" class="btn btn-outline">
-            عرض كافة العناصر <i class="fa-solid fa-arrow-left"></i>
+            {{ i18n.isRtl() ? 'عرض كافة العناصر' : 'View All Players' }} <i class="fa-solid fa-arrow-left"></i>
           </a>
         </div>
 
@@ -225,13 +277,18 @@
               </div>
               <h3 class="player-name">{{ player.fullName }}</h3>
               <div class="player-meta">
-                <span><i class="fa-solid fa-calendar-days"></i> العمر: {{ player.age }} سنة</span>
+                <span>
+                  <i class="fa-solid fa-calendar-days"></i>
+                  {{ i18n.isRtl() ? 'العمر:' : 'Age:' }} {{ player.age }} {{ i18n.isRtl() ? 'سنة' : 'yrs' }}
+                </span>
               </div>
-              <p class="player-bio">{{ player.bio || 'سجل بدني وفني مسجل حديثاً في منصة التكشيف.' }}</p>
+              <p class="player-bio">
+                {{ player.bio || (i18n.isRtl() ? 'سجل بدني وفني مسجل حديثاً في منصة التكشيف.' : 'Newly registered physical and technical record on the scouting platform.') }}
+              </p>
 
               <div class="card-footer">
                 <button (click)="openVideo(player)" class="btn btn-primary btn-sm w-100">
-                  <i class="fa-solid fa-play"></i> المقاطع التحليلية
+                  <i class="fa-solid fa-play"></i> {{ i18n.isRtl() ? 'المقاطع التحليلية' : 'Performance Clips' }}
                 </button>
               </div>
             </div>
@@ -242,7 +299,6 @@
   }
 </div>
 
-<!-- Video Player Modal -->
 <app-video-modal
   [isOpen]="isVideoModalOpen"
   [videoUrl]="selectedVideoUrl"

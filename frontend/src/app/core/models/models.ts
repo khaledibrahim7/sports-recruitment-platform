@@ -25,17 +25,17 @@ export const PlayerPositionLabels: Record<PlayerPosition, { ar: string; en: stri
   STRIKER: { ar: 'مهاجم صريح', en: 'Striker' }
 };
 
-export const PreferredFootLabels: Record<string, string> = {
-  RIGHT: 'القدم اليمنى',
-  LEFT: 'القدم اليسرى',
-  BOTH: 'كلتا القدمين'
+export const PreferredFootLabels: Record<string, { ar: string; en: string }> = {
+  RIGHT: { ar: 'القدم اليمنى', en: 'Right Foot' },
+  LEFT: { ar: 'القدم اليسرى', en: 'Left Foot' },
+  BOTH: { ar: 'كلتا القدمين', en: 'Both Feet' }
 };
 
-export const CompetitionLevelLabels: Record<string, string> = {
-  AMATEUR: 'هواة',
-  ACADEMY: 'أكاديميات وناشئين',
-  SEMI_PRO: 'شبه محترف',
-  PROFESSIONAL: 'محترف'
+export const CompetitionLevelLabels: Record<string, { ar: string; en: string }> = {
+  AMATEUR: { ar: 'هواة', en: 'Amateur' },
+  ACADEMY: { ar: 'أكاديميات وناشئين', en: 'Youth & Academy' },
+  SEMI_PRO: { ar: 'شبه محترف', en: 'Semi-Professional' },
+  PROFESSIONAL: { ar: 'محترف', en: 'Professional' }
 };
 
 export function handleImageFallback(event: Event, fallbackSrc = 'default-avatar.png'): void {

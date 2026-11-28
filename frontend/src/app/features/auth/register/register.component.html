@@ -1,27 +1,27 @@
 <div class="auth-container">
   <div class="glass-card auth-card">
     <div class="auth-header text-center">
-      <h2>إنشاء حساب احترافي</h2>
-      <p>أنشئ حسابك وابدأ ملفك الرياضي بخطوات واضحة وآمنة</p>
+      <h2>{{ i18n.isRtl() ? 'إنشاء حساب احترافي' : 'Create Professional Account' }}</h2>
+      <p>{{ i18n.isRtl() ? 'أنشئ حسابك وابدأ ملفك الرياضي بخطوات واضحة وآمنة' : 'Create your account and build your athletic profile in clear, secure steps' }}</p>
     </div>
 
-    <div class="role-selector-tabs mb-4" aria-label="نوع الحساب">
+    <div class="role-selector-tabs mb-4" [attr.aria-label]="i18n.isRtl() ? 'نوع الحساب' : 'Account Type'">
       <button type="button" [class.active]="selectedRole === 'PLAYER'" (click)="selectRole('PLAYER')" class="role-tab player">
-        <i class="fa-solid fa-person-running"></i><span>لاعب</span>
+        <i class="fa-solid fa-person-running"></i><span>{{ i18n.isRtl() ? 'لاعب' : 'Player' }}</span>
       </button>
       <button type="button" [class.active]="selectedRole === 'ACADEMY'" (click)="selectRole('ACADEMY')" class="role-tab academy">
-        <i class="fa-solid fa-graduation-cap"></i><span>أكاديمية</span>
+        <i class="fa-solid fa-graduation-cap"></i><span>{{ i18n.isRtl() ? 'أكاديمية' : 'Academy' }}</span>
       </button>
       <button type="button" [class.active]="selectedRole === 'CLUB'" (click)="selectRole('CLUB')" class="role-tab club">
-        <i class="fa-solid fa-shield-halved"></i><span>نادي</span>
+        <i class="fa-solid fa-shield-halved"></i><span>{{ i18n.isRtl() ? 'نادي' : 'Club' }}</span>
       </button>
     </div>
 
     @if (selectedRole === 'PLAYER') {
-      <div class="registration-progress" aria-label="خطوات التسجيل">
-        <div class="progress-step" [class.active]="step === 1" [class.complete]="step === 2"><span>1</span><strong>بيانات اللاعب</strong></div>
+      <div class="registration-progress" [attr.aria-label]="i18n.isRtl() ? 'خطوات التسجيل' : 'Registration Steps'">
+        <div class="progress-step" [class.active]="step === 1" [class.complete]="step === 2"><span>1</span><strong>{{ i18n.isRtl() ? 'بيانات اللاعب' : 'Player Details' }}</strong></div>
         <div class="progress-line" [class.complete]="step === 2"></div>
-        <div class="progress-step" [class.active]="step === 2"><span>2</span><strong>الحساب والموافقة</strong></div>
+        <div class="progress-step" [class.active]="step === 2"><span>2</span><strong>{{ i18n.isRtl() ? 'الحساب والموافقة' : 'Account & Consent' }}</strong></div>
       </div>
     }
 
@@ -31,7 +31,7 @@
     @if (successMessage) {
       <div class="alert alert-success mb-3" role="status">
         <i class="fa-solid fa-envelope-circle-check"></i> {{ successMessage }}
-        <p class="mb-0 mt-2"><a routerLink="/verify-account">إعادة إرسال رابط تأكيد البريد</a></p>
+        <p class="mb-0 mt-2"><a routerLink="/verify-account">{{ i18n.isRtl() ? 'إعادة إرسال رابط تفعيل الحساب' : 'Resend account activation link' }}</a></p>
       </div>
     }
 
@@ -40,59 +40,65 @@
         @if (selectedRole === 'PLAYER') {
           <div class="registration-section-heading">
             <i class="fa-solid fa-futbol"></i>
-            <div><h3>بياناتك الرياضية</h3><p>المعلومات الأساسية التي تساعد الكشافين في العثور عليك</p></div>
+            <div>
+              <h3>{{ i18n.isRtl() ? 'بياناتك الرياضية' : 'Athletic Profile Details' }}</h3>
+              <p>{{ i18n.isRtl() ? 'المعلومات الأساسية التي تساعد الكشافين في العثور عليك' : 'Essential details that help scouts and clubs discover you' }}</p>
+            </div>
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="birthDate">تاريخ الميلاد <span class="required-mark">*</span></label>
+              <label for="birthDate">{{ i18n.isRtl() ? 'تاريخ الميلاد' : 'Date of Birth' }} <span class="required-mark">*</span></label>
               <input type="date" id="birthDate" name="birthDate" [(ngModel)]="birthDate" [min]="minBirthDate" [max]="maxBirthDate" required autocomplete="bday" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="nationality">الجنسية <span class="required-mark">*</span></label>
-              <input type="text" id="nationality" name="nationality" [(ngModel)]="nationality" required maxlength="80" autocomplete="country-name" placeholder="مثال: مصري" class="form-control" />
+              <label for="nationality">{{ i18n.isRtl() ? 'الجنسية' : 'Nationality' }} <span class="required-mark">*</span></label>
+              <input type="text" id="nationality" name="nationality" [(ngModel)]="nationality" required maxlength="80" autocomplete="country-name" class="form-control" />
             </div>
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="cityCountry">مدينة ودولة الإقامة <span class="required-mark">*</span></label>
-              <input type="text" id="cityCountry" name="cityCountry" [(ngModel)]="cityCountry" required maxlength="120" autocomplete="address-level2" placeholder="مثال: القاهرة، مصر" class="form-control" />
+              <label for="cityCountry">{{ i18n.isRtl() ? 'مدينة ودولة الإقامة' : 'City & Country' }} <span class="required-mark">*</span></label>
+              <input type="text" id="cityCountry" name="cityCountry" [(ngModel)]="cityCountry" required maxlength="120" autocomplete="address-level2" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="phone">رقم الهاتف مع رمز الدولة <span class="required-mark">*</span></label>
-              <input type="tel" id="phone" name="phone" [(ngModel)]="phone" required minlength="7" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="مثال: +20 100 000 0000" class="form-control" />
+              <label for="phone">{{ i18n.isRtl() ? 'رقم الهاتف' : 'Phone Number' }} <span class="required-mark">*</span></label>
+              <input type="tel" id="phone" name="phone" [(ngModel)]="phone" required minlength="7" maxlength="20" autocomplete="tel" inputmode="tel" class="form-control" />
             </div>
           </div>
 
           @if (isMinor()) {
             <div class="registration-section-heading mt-4">
               <i class="fa-solid fa-user-shield"></i>
-              <div><h3>بيانات ولي الأمر</h3><p>لإنشاء حساب لاعب دون 18 عامًا نحتاج بيانات ولي الأمر وموافقته</p></div>
+              <div>
+                <h3>{{ i18n.isRtl() ? 'بيانات ولي الأمر' : 'Legal Guardian Details' }}</h3>
+                <p>{{ i18n.isRtl() ? 'لإنشاء حساب لاعب دون 18 عامًا نحتاج بيانات ولي الأمر وموافقته' : 'Guardian details and consent are required for players under 18' }}</p>
+              </div>
             </div>
             <div class="grid-2 mt-3">
               <div class="form-group">
-                <label for="guardianName">اسم ولي الأمر *</label>
+                <label for="guardianName">{{ i18n.isRtl() ? 'اسم ولي الأمر *' : 'Guardian Name *' }}</label>
                 <input id="guardianName" name="guardianName" [(ngModel)]="guardianName" required maxlength="120" class="form-control" />
               </div>
               <div class="form-group">
-                <label for="guardianPhone">هاتف ولي الأمر *</label>
+                <label for="guardianPhone">{{ i18n.isRtl() ? 'هاتف ولي الأمر *' : 'Guardian Phone *' }}</label>
                 <input id="guardianPhone" name="guardianPhone" type="tel" [(ngModel)]="guardianPhone" required minlength="7" maxlength="20" class="form-control" />
               </div>
               <div class="form-group">
-                <label for="guardianEmail">بريد ولي الأمر *</label>
+                <label for="guardianEmail">{{ i18n.isRtl() ? 'بريد ولي الأمر *' : 'Guardian Email *' }}</label>
                 <input id="guardianEmail" name="guardianEmail" type="email" [(ngModel)]="guardianEmail" required maxlength="150" autocomplete="email" class="form-control" />
               </div>
             </div>
             <label class="consent-row mt-2">
               <input type="checkbox" name="guardianConsent" [(ngModel)]="guardianConsent" required />
-              <span>أقر بصفتي ولي الأمر بموافقتي على إنشاء الحساب واستخدام اللاعب للمنصة.</span>
+              <span>{{ i18n.isRtl() ? 'أقر بصفتي ولي الأمر بموافقتي على إنشاء الحساب واستخدام اللاعب للمنصة.' : 'As the legal guardian, I consent to creating this account and using the platform.' }}</span>
             </label>
           }
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="position">المركز الأساسي <span class="required-mark">*</span></label>
+              <label for="position">{{ i18n.isRtl() ? 'المركز الأساسي' : 'Primary Position' }} <span class="required-mark">*</span></label>
               <select id="position" name="position" [(ngModel)]="position" required class="form-select">
                 @for (pos of playerPositions; track pos) {
                   <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
@@ -100,9 +106,9 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="secondaryPosition">مركز بديل</label>
+              <label for="secondaryPosition">{{ i18n.isRtl() ? 'مركز بديل' : 'Secondary Position' }}</label>
               <select id="secondaryPosition" name="secondaryPosition" [(ngModel)]="secondaryPosition" class="form-select">
-                <option value="">لا يوجد</option>
+                <option value="">{{ i18n.isRtl() ? 'لا يوجد' : 'None' }}</option>
                 @for (pos of playerPositions; track pos) {
                   @if (pos !== position) {
                     <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
@@ -114,67 +120,66 @@
 
           <div class="grid-3 mt-3">
             <div class="form-group">
-              <label for="preferredFoot">القدم المفضلة <span class="required-mark">*</span></label>
+              <label for="preferredFoot">{{ i18n.isRtl() ? 'القدم المفضلة' : 'Preferred Foot' }} <span class="required-mark">*</span></label>
               <select id="preferredFoot" name="preferredFoot" [(ngModel)]="preferredFoot" required class="form-select">
-                <option value="" disabled>اختر</option>
-                <option value="RIGHT">اليمنى</option>
-                <option value="LEFT">اليسرى</option>
-                <option value="BOTH">كلتاهما</option>
+                <option value="" disabled>{{ i18n.isRtl() ? 'اختر' : 'Select' }}</option>
+                <option value="RIGHT">{{ i18n.isRtl() ? 'اليمنى' : 'Right' }}</option>
+                <option value="LEFT">{{ i18n.isRtl() ? 'اليسرى' : 'Left' }}</option>
+                <option value="BOTH">{{ i18n.isRtl() ? 'كلتاهما' : 'Both' }}</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="heightCm">الطول (سم)</label>
-              <input type="number" id="heightCm" name="heightCm" [(ngModel)]="heightCm" min="100" max="230" inputmode="numeric" placeholder="مثال: 178" class="form-control" />
+              <label for="heightCm">{{ i18n.isRtl() ? 'الطول (سم)' : 'Height (cm)' }}</label>
+              <input type="number" id="heightCm" name="heightCm" [(ngModel)]="heightCm" min="100" max="230" inputmode="numeric" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="weightKg">الوزن (كجم)</label>
-              <input type="number" id="weightKg" name="weightKg" [(ngModel)]="weightKg" min="30" max="200" inputmode="numeric" placeholder="مثال: 72" class="form-control" />
+              <label for="weightKg">{{ i18n.isRtl() ? 'الوزن (كجم)' : 'Weight (kg)' }}</label>
+              <input type="number" id="weightKg" name="weightKg" [(ngModel)]="weightKg" min="30" max="200" inputmode="numeric" class="form-control" />
             </div>
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="currentTeam">النادي أو الأكاديمية الحالية</label>
-              <input type="text" id="currentTeam" name="currentTeam" [(ngModel)]="currentTeam" maxlength="120" placeholder="اسم النادي أو الأكاديمية" class="form-control" />
+              <label for="currentTeam">{{ i18n.isRtl() ? 'النادي أو الأكاديمية الحالية' : 'Current Club or Academy' }}</label>
+              <input type="text" id="currentTeam" name="currentTeam" [(ngModel)]="currentTeam" maxlength="120" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="competitionLevel">مستوى المنافسة</label>
+              <label for="competitionLevel">{{ i18n.isRtl() ? 'مستوى المنافسة' : 'Competition Level' }}</label>
               <select id="competitionLevel" name="competitionLevel" [(ngModel)]="competitionLevel" class="form-select">
-                <option value="">اختر مستوى المنافسة</option>
-                <option value="AMATEUR">هواة</option>
-                <option value="ACADEMY">أكاديميات وناشئين</option>
-                <option value="SEMI_PRO">شبه محترف</option>
-                <option value="PROFESSIONAL">محترف</option>
+                <option value="">{{ i18n.isRtl() ? 'اختر' : 'Select' }}</option>
+                <option value="AMATEUR">{{ i18n.isRtl() ? 'هواة' : 'Amateur' }}</option>
+                <option value="ACADEMY">{{ i18n.isRtl() ? 'أكاديميات وناشئين' : 'Youth & Academy' }}</option>
+                <option value="SEMI_PRO">{{ i18n.isRtl() ? 'شبه محترف' : 'Semi-Pro' }}</option>
+                <option value="PROFESSIONAL">{{ i18n.isRtl() ? 'محترف' : 'Professional' }}</option>
               </select>
             </div>
           </div>
 
           <div class="form-group mt-3">
-            <label for="videoUrl">رابط فيديو أداء</label>
-            <input type="url" id="videoUrl" name="videoUrl" [(ngModel)]="videoUrl" maxlength="500" placeholder="رابط فيديو الأداء والمهارات (اختياري)" class="form-control" />
+            <label for="videoUrl">{{ i18n.isRtl() ? 'رابط فيديو أداء' : 'Performance Video Link' }}</label>
+            <input type="url" id="videoUrl" name="videoUrl" [(ngModel)]="videoUrl" maxlength="500" class="form-control" />
           </div>
 
           <div class="form-group mt-3">
-            <label for="bio">نبذة رياضية قصيرة</label>
-            <textarea id="bio" name="bio" [(ngModel)]="bio" maxlength="1000" rows="3" placeholder="خبرتك الرياضية، إنجازاتك، وما تبحث عنه" class="form-control"></textarea>
+            <label for="bio">{{ i18n.isRtl() ? 'نبذة رياضية قصيرة' : 'Short Athletic Bio' }}</label>
+            <textarea id="bio" name="bio" [(ngModel)]="bio" maxlength="1000" rows="3" class="form-control"></textarea>
           </div>
 
           <div class="form-group mt-3">
-            <label for="playerGoal">هدفك من التسجيل في المنصة <span class="required-mark">*</span></label>
+            <label for="playerGoal">{{ i18n.isRtl() ? 'هدفك من التسجيل' : 'Your Athletic Goal' }} <span class="required-mark">*</span></label>
             <select id="playerGoal" name="playerGoal" [(ngModel)]="playerGoal" required class="form-select">
-              <option value="" disabled>اختر هدفك الرياضي</option>
-              <option value="JOIN_ACADEMY">الانضمام لأكاديمية تدريب</option>
-              <option value="JOIN_SEMI_PRO">الانضمام لنادٍ شبه محترف</option>
-              <option value="JOIN_PRO_CLUB">الانضمام لنادٍ احترافي</option>
-              <option value="TRIAL_OPPORTUNITY">الحصول على فرصة تجريبية (معايشة)</option>
-              <option value="SHOWCASE_PROFILE">عرض ملفي الرياضي للكشافين</option>
+              <option value="" disabled>{{ i18n.isRtl() ? 'اختر هدفك الرياضي' : 'Select your goal' }}</option>
+              <option value="JOIN_ACADEMY">{{ i18n.isRtl() ? 'الانضمام لأكاديمية تدريب' : 'Join a Training Academy' }}</option>
+              <option value="JOIN_SEMI_PRO">{{ i18n.isRtl() ? 'الانضمام لنادٍ شبه محترف' : 'Join a Semi-Pro Club' }}</option>
+              <option value="JOIN_PRO_CLUB">{{ i18n.isRtl() ? 'الانضمام لنادٍ احترافي' : 'Join a Professional Club' }}</option>
+              <option value="TRIAL_OPPORTUNITY">{{ i18n.isRtl() ? 'الحصول على فرصة معايشة' : 'Receive Trial Invitations' }}</option>
+              <option value="SHOWCASE_PROFILE">{{ i18n.isRtl() ? 'عرض ملفي الرياضي للكشافين' : 'Showcase Profile to Scouts' }}</option>
             </select>
           </div>
 
           <div class="toggle-field mt-3">
             <div class="toggle-field-info">
-              <span class="toggle-field-label">متاح للانتقال أو الانضمام الآن</span>
-              <span class="toggle-field-desc">تفعيل هذا الخيار يجعل ملفك مميزاً أمام الكشافين والأندية</span>
+              <span class="toggle-field-label">{{ i18n.isRtl() ? 'متاح للانتقال الآن' : 'Available for Transfer Now' }}</span>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" name="availableForTransfer" [(ngModel)]="availableForTransfer" />
@@ -183,50 +188,50 @@
           </div>
 
           <button type="button" (click)="goToProfileDetails()" class="btn btn-primary btn-lg w-100 mt-4">
-            متابعة إلى بيانات الحساب <i class="fa-solid fa-arrow-left"></i>
+            {{ i18n.isRtl() ? 'متابعة إلى بيانات الحساب' : 'Continue to Account Details' }} <i class="fa-solid fa-arrow-left"></i>
           </button>
 
         } @else if (selectedRole === 'ACADEMY') {
           <div class="registration-section-heading">
             <i class="fa-solid fa-graduation-cap"></i>
-            <div><h3>بيانات الأكاديمية</h3><p>أدخل البيانات الرسمية لأكاديميتك الرياضية</p></div>
+            <div><h3>{{ i18n.isRtl() ? 'بيانات الأكاديمية' : 'Academy Details' }}</h3></div>
           </div>
 
           <div class="form-group">
-            <label for="organizationName">اسم الأكاديمية الرسمي <span class="required-mark">*</span></label>
-            <input type="text" id="organizationName" name="organizationName" [(ngModel)]="organizationName" required minlength="2" maxlength="150" placeholder="اكتب الاسم كما يظهر للجمهور" class="form-control" />
+            <label for="organizationName">{{ i18n.isRtl() ? 'اسم الأكاديمية الرسمي' : 'Official Academy Name' }} <span class="required-mark">*</span></label>
+            <input type="text" id="organizationName" name="organizationName" [(ngModel)]="organizationName" required minlength="2" maxlength="150" class="form-control" />
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="organizationCity">المقر: المدينة والدولة <span class="required-mark">*</span></label>
-              <input type="text" id="organizationCity" name="organizationCity" [(ngModel)]="organizationCity" required maxlength="120" placeholder="مثال: القاهرة، مصر" class="form-control" />
+              <label for="organizationCity">{{ i18n.isRtl() ? 'المقر: المدينة والدولة' : 'City & Country' }} <span class="required-mark">*</span></label>
+              <input type="text" id="organizationCity" name="organizationCity" [(ngModel)]="organizationCity" required maxlength="120" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="organizationPhone">رقم هاتف الأكاديمية <span class="required-mark">*</span></label>
-              <input type="tel" id="organizationPhone" name="organizationPhone" [(ngModel)]="organizationPhone" required minlength="7" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="مثال: +20 2 0000 0000" class="form-control" />
+              <label for="organizationPhone">{{ i18n.isRtl() ? 'رقم هاتف الأكاديمية' : 'Academy Phone' }} <span class="required-mark">*</span></label>
+              <input type="tel" id="organizationPhone" name="organizationPhone" [(ngModel)]="organizationPhone" required minlength="7" maxlength="20" autocomplete="tel" inputmode="tel" class="form-control" />
             </div>
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="organizationWebsite">الموقع الإلكتروني أو الصفحة الرسمية</label>
-              <input type="url" id="organizationWebsite" name="organizationWebsite" [(ngModel)]="organizationWebsite" maxlength="500" placeholder="https://example.com" class="form-control" />
+              <label for="organizationWebsite">{{ i18n.isRtl() ? 'الموقع الإلكتروني أو الصفحة' : 'Official Website or Page' }}</label>
+              <input type="url" id="organizationWebsite" name="organizationWebsite" [(ngModel)]="organizationWebsite" maxlength="500" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="academyTrainingType">نوع التدريب المقدَّم</label>
+              <label for="academyTrainingType">{{ i18n.isRtl() ? 'نوع التدريب' : 'Training Type' }}</label>
               <select id="academyTrainingType" name="academyTrainingType" [(ngModel)]="academyTrainingType" class="form-select">
-                <option value="">اختر نوع التدريب</option>
-                <option value="FREE">مجاني</option>
-                <option value="PAID">مدفوع</option>
-                <option value="SCHOLARSHIP">منح دراسية / رياضية</option>
-                <option value="MIXED">مجاني ومدفوع</option>
+                <option value="">{{ i18n.isRtl() ? 'اختر' : 'Select' }}</option>
+                <option value="FREE">{{ i18n.isRtl() ? 'مجاني' : 'Free' }}</option>
+                <option value="PAID">{{ i18n.isRtl() ? 'مدفوع' : 'Paid' }}</option>
+                <option value="SCHOLARSHIP">{{ i18n.isRtl() ? 'منح رياضية' : 'Scholarships' }}</option>
+                <option value="MIXED">{{ i18n.isRtl() ? 'مجاني ومدفوع' : 'Mixed' }}</option>
               </select>
             </div>
           </div>
 
           <div class="form-group mt-3">
-            <label>الفئات العمرية المقبولة</label>
+            <label>{{ i18n.isRtl() ? 'الفئات العمرية المقبولة' : 'Accepted Age Groups' }}</label>
             <div class="chip-group">
               @for (group of ageGroups; track group) {
                 <button type="button" class="chip" [class.selected]="isAgeGroupSelected(group)" (click)="toggleAgeGroup(group)">{{ group }}</button>
@@ -235,59 +240,58 @@
           </div>
 
           <div class="form-group mt-3">
-            <label for="organizationDescription">نبذة عن الأكاديمية</label>
-            <textarea id="organizationDescription" name="organizationDescription" [(ngModel)]="organizationDescription" maxlength="2000" rows="3" placeholder="الفئات العمرية، التخصصات، ومعلومات تعريفية" class="form-control"></textarea>
+            <label for="organizationDescription">{{ i18n.isRtl() ? 'نبذة عن الأكاديمية' : 'Academy Description' }}</label>
+            <textarea id="organizationDescription" name="organizationDescription" [(ngModel)]="organizationDescription" maxlength="2000" rows="3" class="form-control"></textarea>
           </div>
 
         } @else {
           <div class="registration-section-heading">
             <i class="fa-solid fa-shield-halved"></i>
-            <div><h3>بيانات النادي</h3><p>أدخل البيانات الرسمية لناديك الرياضي</p></div>
+            <div><h3>{{ i18n.isRtl() ? 'بيانات النادي' : 'Club Details' }}</h3></div>
           </div>
 
           <div class="form-group">
-            <label for="organizationName">اسم النادي الرسمي <span class="required-mark">*</span></label>
-            <input type="text" id="organizationName" name="organizationName" [(ngModel)]="organizationName" required minlength="2" maxlength="150" placeholder="اكتب الاسم كما يظهر للجمهور" class="form-control" />
+            <label for="organizationName">{{ i18n.isRtl() ? 'اسم النادي الرسمي' : 'Official Club Name' }} <span class="required-mark">*</span></label>
+            <input type="text" id="organizationName" name="organizationName" [(ngModel)]="organizationName" required minlength="2" maxlength="150" class="form-control" />
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="organizationCity">المقر: المدينة والدولة <span class="required-mark">*</span></label>
-              <input type="text" id="organizationCity" name="organizationCity" [(ngModel)]="organizationCity" required maxlength="120" placeholder="مثال: القاهرة، مصر" class="form-control" />
+              <label for="organizationCity">{{ i18n.isRtl() ? 'المقر: المدينة والدولة' : 'City & Country' }} <span class="required-mark">*</span></label>
+              <input type="text" id="organizationCity" name="organizationCity" [(ngModel)]="organizationCity" required maxlength="120" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="organizationPhone">رقم هاتف النادي <span class="required-mark">*</span></label>
-              <input type="tel" id="organizationPhone" name="organizationPhone" [(ngModel)]="organizationPhone" required minlength="7" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="مثال: +20 2 0000 0000" class="form-control" />
+              <label for="organizationPhone">{{ i18n.isRtl() ? 'رقم هاتف النادي' : 'Club Phone' }} <span class="required-mark">*</span></label>
+              <input type="tel" id="organizationPhone" name="organizationPhone" [(ngModel)]="organizationPhone" required minlength="7" maxlength="20" autocomplete="tel" inputmode="tel" class="form-control" />
             </div>
           </div>
 
           <div class="grid-2 mt-3">
             <div class="form-group">
-              <label for="clubWebsite">الموقع الإلكتروني أو الصفحة الرسمية</label>
-              <input type="url" id="clubWebsite" name="clubWebsite" [(ngModel)]="clubWebsite" maxlength="500" placeholder="https://example.com" class="form-control" />
+              <label for="clubWebsite">{{ i18n.isRtl() ? 'الموقع الإلكتروني أو الصفحة' : 'Official Website or Page' }}</label>
+              <input type="url" id="clubWebsite" name="clubWebsite" [(ngModel)]="clubWebsite" maxlength="500" class="form-control" />
             </div>
             <div class="form-group">
-              <label for="clubLeagueLevel">المستوى التنافسي للنادي</label>
+              <label for="clubLeagueLevel">{{ i18n.isRtl() ? 'المستوى التنافسي' : 'League Level' }}</label>
               <select id="clubLeagueLevel" name="clubLeagueLevel" [(ngModel)]="clubLeagueLevel" class="form-select">
-                <option value="">اختر مستوى المنافسة</option>
-                <option value="YOUTH">شبابي / ناشئين</option>
-                <option value="AMATEUR">هواة</option>
-                <option value="SEMI_PRO">شبه محترف</option>
-                <option value="PROFESSIONAL">محترف / درجة أولى</option>
-                <option value="ELITE">نخبة / دوري ممتاز</option>
+                <option value="">{{ i18n.isRtl() ? 'اختر' : 'Select' }}</option>
+                <option value="YOUTH">{{ i18n.isRtl() ? 'شبابي / ناشئين' : 'Youth' }}</option>
+                <option value="AMATEUR">{{ i18n.isRtl() ? 'هواة' : 'Amateur' }}</option>
+                <option value="SEMI_PRO">{{ i18n.isRtl() ? 'شبه محترف' : 'Semi-Pro' }}</option>
+                <option value="PROFESSIONAL">{{ i18n.isRtl() ? 'محترف' : 'Professional' }}</option>
+                <option value="ELITE">{{ i18n.isRtl() ? 'نخبة / ممتاز' : 'Premier / Elite' }}</option>
               </select>
             </div>
           </div>
 
           <div class="form-group mt-3">
-            <label for="clubDescription">وصف النادي ورؤيته الرياضية</label>
-            <textarea id="clubDescription" name="clubDescription" [(ngModel)]="clubDescription" maxlength="2000" rows="3" placeholder="تاريخ النادي، إنجازاته، وما يبحث عنه في اللاعبين" class="form-control"></textarea>
+            <label for="clubDescription">{{ i18n.isRtl() ? 'وصف النادي' : 'Club Description' }}</label>
+            <textarea id="clubDescription" name="clubDescription" [(ngModel)]="clubDescription" maxlength="2000" rows="3" class="form-control"></textarea>
           </div>
 
           <div class="toggle-field mt-3">
             <div class="toggle-field-info">
-              <span class="toggle-field-label">النادي يبحث عن لاعبين حالياً</span>
-              <span class="toggle-field-desc">تفعيل هذا الخيار يجعل ناديك يظهر كـ "يبحث عن لاعبين" في دليل الأندية</span>
+              <span class="toggle-field-label">{{ i18n.isRtl() ? 'النادي يبحث عن لاعبين حالياً' : 'Actively Recruiting Players' }}</span>
             </div>
             <label class="toggle-switch">
               <input type="checkbox" name="clubActivelyRecruiting" [(ngModel)]="clubActivelyRecruiting" />
@@ -300,50 +304,46 @@
       @if (selectedRole !== 'PLAYER' || step === 2) {
         <div class="registration-section-heading mt-4">
           <i class="fa-solid fa-user-lock"></i>
-          <div>
-            <h3>بيانات مسؤول الحساب</h3>
-            <p>بيانات الشخص المخوّل بإدارة حساب {{ selectedRole === 'ACADEMY' ? 'الأكاديمية' : selectedRole === 'CLUB' ? 'النادي' : 'اللاعب' }}</p>
-          </div>
+          <div><h3>{{ i18n.isRtl() ? 'بيانات مسؤول الحساب' : 'Account Credentials' }}</h3></div>
         </div>
 
         <div class="form-group">
-          <label for="fullName">الاسم الكامل <span class="required-mark">*</span></label>
-          <input type="text" id="fullName" name="fullName" [(ngModel)]="fullName" required minlength="3" maxlength="100" autocomplete="name" placeholder="الاسم الأول واسم العائلة" class="form-control" />
+          <label for="fullName">{{ i18n.isRtl() ? 'الاسم الكامل' : 'Full Name' }} <span class="required-mark">*</span></label>
+          <input type="text" id="fullName" name="fullName" [(ngModel)]="fullName" required minlength="3" maxlength="100" autocomplete="name" class="form-control" />
         </div>
 
         <div class="form-group mt-3">
-          <label for="email">البريد الإلكتروني <span class="required-mark">*</span></label>
-          <input type="email" id="email" name="email" [(ngModel)]="email" required maxlength="150" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="name@example.com" class="form-control" />
+          <label for="email">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }} <span class="required-mark">*</span></label>
+          <input type="email" id="email" name="email" [(ngModel)]="email" required maxlength="150" autocomplete="email" inputmode="email" autocapitalize="off" class="form-control" />
         </div>
 
         <div class="grid-2 mt-3">
           <div class="form-group">
-            <label for="password">كلمة المرور <span class="required-mark">*</span></label>
-            <input type="password" id="password" name="password" [(ngModel)]="password" required minlength="12" maxlength="72" autocomplete="new-password" placeholder="12 حرفًا على الأقل" class="form-control" />
-            <small class="field-help">استخدم عبارة مرور طويلة لا تقل عن 12 حرفًا.</small>
+            <label for="password">{{ i18n.isRtl() ? 'كلمة المرور' : 'Password' }} <span class="required-mark">*</span></label>
+            <input type="password" id="password" name="password" [(ngModel)]="password" required minlength="12" maxlength="72" autocomplete="new-password" class="form-control" />
           </div>
           <div class="form-group">
-            <label for="confirmPassword">تأكيد كلمة المرور <span class="required-mark">*</span></label>
-            <input type="password" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" required minlength="12" maxlength="72" autocomplete="new-password" placeholder="أعد إدخال كلمة المرور" class="form-control" />
+            <label for="confirmPassword">{{ i18n.isRtl() ? 'تأكيد كلمة المرور' : 'Confirm Password' }} <span class="required-mark">*</span></label>
+            <input type="password" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" required minlength="12" maxlength="72" autocomplete="new-password" class="form-control" />
           </div>
         </div>
 
         <label class="consent-row mt-4">
           <input type="checkbox" name="acceptTerms" [(ngModel)]="acceptTerms" required />
-          <span>أوافق على شروط الاستخدام وسياسة الخصوصية، وأؤكد أن البيانات المقدمة صحيحة.</span>
+          <span>{{ i18n.isRtl() ? 'أوافق على شروط الاستخدام وسياسة الخصوصية، وأؤكد أن البيانات المقدمة صحيحة.' : 'I agree to the Terms of Use and Privacy Policy and confirm the accuracy of the submitted details.' }}</span>
         </label>
 
         <div class="d-flex gap-2 mt-4">
           @if (selectedRole === 'PLAYER' && step === 2) {
             <button type="button" (click)="goToAccountDetails()" class="btn btn-outline flex-grow-1">
-              <i class="fa-solid fa-arrow-right"></i> رجوع
+              <i class="fa-solid fa-arrow-right"></i> {{ i18n.isRtl() ? 'رجوع' : 'Back' }}
             </button>
           }
           <button type="submit" [disabled]="isLoading || registerForm.invalid || registrationCompleted" class="btn btn-primary btn-lg flex-grow-1">
             @if (isLoading) {
-              <i class="fa-solid fa-spinner fa-spin"></i> جاري إنشاء الحساب...
+              <i class="fa-solid fa-spinner fa-spin"></i> {{ i18n.isRtl() ? 'جارٍ إنشاء الحساب...' : 'Creating account...' }}
             } @else {
-              <i class="fa-solid fa-check"></i> إنشاء الحساب
+              <i class="fa-solid fa-check"></i> {{ i18n.isRtl() ? 'إنشاء الحساب' : 'Create Account' }}
             }
           </button>
         </div>
@@ -351,7 +351,10 @@
     </form>
 
     <div class="auth-footer text-center mt-4">
-      <p>لديك حساب بالفعل؟ <a routerLink="/login" class="text-primary font-weight-bold">تسجيل الدخول</a></p>
+      <p>
+        {{ i18n.isRtl() ? 'لديك حساب بالفعل؟' : 'Already have an account?' }}
+        <a routerLink="/login" class="text-primary font-weight-bold">{{ i18n.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}</a>
+      </p>
     </div>
   </div>
 </div>

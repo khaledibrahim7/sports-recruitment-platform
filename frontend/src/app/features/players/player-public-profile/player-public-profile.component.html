@@ -75,7 +75,7 @@
           </div>
           <div>
             <span>{{ i18n.isRtl() ? 'القدم المفضلة' : 'Preferred Foot' }}</span>
-            <strong>{{ (player.preferredFoot && preferredFootLabels[player.preferredFoot]) || player.preferredFoot || '—' }}</strong>
+            <strong>{{ (player.preferredFoot && preferredFootLabels[player.preferredFoot][i18n.lang()]) || player.preferredFoot || '—' }}</strong>
           </div>
           <div>
             <span>{{ i18n.isRtl() ? 'الفريق الحالي' : 'Current Team' }}</span>
@@ -83,7 +83,7 @@
           </div>
           <div>
             <span>{{ i18n.isRtl() ? 'مستوى المنافسة' : 'Competition Level' }}</span>
-            <strong>{{ (player.competitionLevel && competitionLevelLabels[player.competitionLevel]) || player.competitionLevel || '—' }}</strong>
+            <strong>{{ (player.competitionLevel && competitionLevelLabels[player.competitionLevel][i18n.lang()]) || player.competitionLevel || '—' }}</strong>
           </div>
         </section>
 

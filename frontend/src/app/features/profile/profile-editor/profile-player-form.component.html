@@ -1,61 +1,61 @@
 <div class="form-group">
-  <label>الاسم بالكامل *</label>
+  <label>{{ i18n.isRtl() ? 'الاسم بالكامل *' : 'Full Name *' }}</label>
   <input type="text" [(ngModel)]="form.fullName" name="fullName" required class="form-control" />
 </div>
 
 <div class="grid-3">
   <div class="form-group">
-    <label>السن (سنوات) *</label>
+    <label>{{ i18n.isRtl() ? 'السن (سنوات) *' : 'Age (Years) *' }}</label>
     <input type="number" [(ngModel)]="form.age" name="age" required class="form-control" />
   </div>
   <div class="form-group">
-    <label>الطول (سم)</label>
+    <label>{{ i18n.isRtl() ? 'الطول (سم)' : 'Height (cm)' }}</label>
     <input type="number" [(ngModel)]="form.heightCm" name="heightCm" class="form-control" />
   </div>
   <div class="form-group">
-    <label>الوزن (كجم)</label>
+    <label>{{ i18n.isRtl() ? 'الوزن (كجم)' : 'Weight (kg)' }}</label>
     <input type="number" [(ngModel)]="form.weightKg" name="weightKg" class="form-control" />
   </div>
 </div>
 
 <div class="grid-2 mt-3">
   <div class="form-group">
-    <label>تاريخ الميلاد</label>
+    <label>{{ i18n.isRtl() ? 'تاريخ الميلاد' : 'Date of Birth' }}</label>
     <input type="date" [(ngModel)]="form.birthDate" name="birthDate" class="form-control" />
   </div>
   <div class="form-group">
-    <label>الجنسية</label>
+    <label>{{ i18n.isRtl() ? 'الجنسية' : 'Nationality' }}</label>
     <input type="text" [(ngModel)]="form.nationality" name="nationality" maxlength="80" class="form-control" />
   </div>
 </div>
 
 <div class="grid-2">
   <div class="form-group">
-    <label>مدينة ودولة الإقامة</label>
+    <label>{{ i18n.isRtl() ? 'مدينة ودولة الإقامة' : 'City & Country of Residence' }}</label>
     <input type="text" [(ngModel)]="form.cityCountry" name="cityCountry" maxlength="120" class="form-control" />
   </div>
   <div class="form-group">
-    <label>النادي أو الأكاديمية الحالية / السابقة</label>
+    <label>{{ i18n.isRtl() ? 'النادي أو الأكاديمية الحالية / السابقة' : 'Current or Previous Club / Academy' }}</label>
     <input type="text" [(ngModel)]="form.currentTeam" name="currentTeam" maxlength="120" class="form-control" />
   </div>
 </div>
 
 <div class="grid-2">
   <div class="form-group">
-    <label>مستوى المنافسة</label>
+    <label>{{ i18n.isRtl() ? 'مستوى المنافسة' : 'Competition Level' }}</label>
     <select [(ngModel)]="form.competitionLevel" name="competitionLevel" class="form-select">
-      <option value="">غير محدد</option>
-      <option value="AMATEUR">هواة</option>
-      <option value="ACADEMY">أكاديميات وناشئين</option>
-      <option value="SEMI_PRO">شبه محترف</option>
-      <option value="PROFESSIONAL">محترف</option>
+      <option value="">{{ i18n.isRtl() ? 'غير محدد' : 'Not Specified' }}</option>
+      <option value="AMATEUR">{{ i18n.isRtl() ? 'هواة' : 'Amateur' }}</option>
+      <option value="ACADEMY">{{ i18n.isRtl() ? 'أكاديميات وناشئين' : 'Youth & Academy' }}</option>
+      <option value="SEMI_PRO">{{ i18n.isRtl() ? 'شبه محترف' : 'Semi-Professional' }}</option>
+      <option value="PROFESSIONAL">{{ i18n.isRtl() ? 'محترف' : 'Professional' }}</option>
     </select>
   </div>
 </div>
 
 <div class="grid-2">
   <div class="form-group">
-    <label>المركز الرئيسي في الملعب *</label>
+    <label>{{ i18n.isRtl() ? 'المركز الرئيسي في الملعب *' : 'Primary Tactical Position *' }}</label>
     <select [(ngModel)]="form.position" name="position" class="form-select">
       @for (pos of playerPositions; track pos) {
         <option [value]="pos">{{ playerPositionLabels[pos][i18n.lang()] }}</option>
@@ -63,18 +63,20 @@
     </select>
   </div>
   <div class="form-group">
-    <label>القدم المفضلة</label>
+    <label>{{ i18n.isRtl() ? 'القدم المفضلة' : 'Preferred Foot' }}</label>
     <select [(ngModel)]="form.preferredFoot" name="preferredFoot" class="form-select">
-      <option value="RIGHT">القدم اليمنى</option>
-      <option value="LEFT">القدم اليسرى</option>
-      <option value="BOTH">كلتاهما</option>
+      <option value="RIGHT">{{ i18n.isRtl() ? 'القدم اليمنى' : 'Right Foot' }}</option>
+      <option value="LEFT">{{ i18n.isRtl() ? 'القدم اليسرى' : 'Left Foot' }}</option>
+      <option value="BOTH">{{ i18n.isRtl() ? 'كلتاهما' : 'Both Feet' }}</option>
     </select>
   </div>
 </div>
 
-<!-- Secondary Positions Selector -->
 <div class="form-group mt-3">
-  <label><i class="fa-solid fa-layer-group text-primary"></i> المراكز الثانوية / البديلة (يمكنك اختيار مركز أو أكثر)</label>
+  <label>
+    <i class="fa-solid fa-layer-group text-primary"></i>
+    {{ i18n.isRtl() ? 'المراكز الثانوية / البديلة (يمكنك اختيار مركز أو أكثر)' : 'Secondary / Alternative Positions' }}
+  </label>
   <div class="d-flex flex-wrap gap-2 mt-2">
     @for (pos of playerPositions; track pos) {
       @if (pos !== form.position) {
@@ -90,20 +92,16 @@
       }
     }
   </div>
-  <small class="text-muted mt-1 d-block">
-    اختيارك للمراكز الثانوية يساعد الكشافين والأندية في العثور عليك عند البحث عن تلك المراكز أيضاً.
-  </small>
 </div>
 
-<!-- Avatar Field with Live Preview -->
 <div class="form-group mt-3">
-  <label><i class="fa-solid fa-image text-primary"></i> رابط صورة البروفايل الشخصية (اختياري)</label>
+  <label><i class="fa-solid fa-image text-primary"></i> {{ i18n.isRtl() ? 'صورة الملف الشخصي (اختياري)' : 'Profile Photo (Optional)' }}</label>
   <div class="d-flex align-items-center gap-3">
     <div class="avatar-preview-box">
       <img
         [src]="mediaUrlFn(form.avatarUrl)"
         (error)="onAvatarError($event)"
-        alt="صورة الملف الشخصي"
+        [alt]="i18n.isRtl() ? 'صورة الملف الشخصي' : 'Profile Photo'"
         class="avatar-preview-img"
       />
     </div>
@@ -112,27 +110,40 @@
         type="text"
         [(ngModel)]="form.avatarUrl"
         name="avatarUrl"
-        placeholder="ضع رابط صورة شخصية (أو اتركها فارغة للاعتماد على الصورة الافتراضية)..."
+        [placeholder]="i18n.isRtl() ? 'ضع رابط صورة شخصية أو ارفع صورة من جهازك...' : 'Enter photo link or upload an image file...'"
         class="form-control"
       />
-      <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="avatarUpload.emit($event)" class="form-control mt-2" aria-label="رفع صورة الملف الشخصي" />
-      @if (isUploadingImage) { <small class="text-primary d-block mt-1"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ رفع الصورة...</small> }
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        (change)="avatarUpload.emit($event)"
+        class="form-control mt-2"
+        [attr.aria-label]="i18n.isRtl() ? 'رفع صورة الملف الشخصي' : 'Upload profile photo'"
+      />
+      @if (isUploadingImage) {
+        <small class="text-primary d-block mt-1">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          {{ i18n.isRtl() ? 'جارٍ رفع الصورة...' : 'Uploading photo...' }}
+        </small>
+      }
       <small class="text-muted mt-1 d-block">
-        يمكنك إضافة رابط صورة أو رفع صورة شخصية مناسبة من جهازك.
+        {{ i18n.isRtl() ? 'يمكنك إضافة رابط صورة أو رفع صورة شخصية مناسبة من جهازك.' : 'You may provide an image link or upload a profile photo from your device.' }}
       </small>
     </div>
   </div>
 </div>
 
-<!-- Radar Skills Sliders & Interactive Visualization -->
 <div class="form-group mt-4 p-3 glass-card border border-emerald">
-  <h4 class="mb-3 text-emerald"><i class="fa-solid fa-chart-pie"></i> تقييمات المهارات والمؤشرات البدنية (Radar Skills)</h4>
+  <h4 class="mb-3 text-emerald">
+    <i class="fa-solid fa-chart-pie"></i>
+    {{ i18n.isRtl() ? 'تقييمات المهارات والمؤشرات البدنية' : 'Technical & Physical Skill Metrics' }}
+  </h4>
 
   <div class="row align-items-center">
     <div class="col-md-7">
       <div class="form-group mb-2">
         <div class="d-flex justify-content-between text-xs font-bold mb-1">
-          <span>السرعة (Pace):</span>
+          <span>{{ i18n.isRtl() ? 'السرعة (Pace):' : 'Pace:' }}</span>
           <span class="text-emerald">{{ form.pace }}</span>
         </div>
         <input type="range" min="10" max="99" [(ngModel)]="form.pace" name="pace" class="form-range w-100" />
@@ -140,7 +151,7 @@
 
       <div class="form-group mb-2">
         <div class="d-flex justify-content-between text-xs font-bold mb-1">
-          <span>التسديد (Shooting):</span>
+          <span>{{ i18n.isRtl() ? 'التسديد (Shooting):' : 'Shooting:' }}</span>
           <span class="text-emerald">{{ form.shooting }}</span>
         </div>
         <input type="range" min="10" max="99" [(ngModel)]="form.shooting" name="shooting" class="form-range w-100" />
@@ -148,7 +159,7 @@
 
       <div class="form-group mb-2">
         <div class="d-flex justify-content-between text-xs font-bold mb-1">
-          <span>التمرير (Passing):</span>
+          <span>{{ i18n.isRtl() ? 'التمرير (Passing):' : 'Passing:' }}</span>
           <span class="text-emerald">{{ form.passing }}</span>
         </div>
         <input type="range" min="10" max="99" [(ngModel)]="form.passing" name="passing" class="form-range w-100" />
@@ -156,7 +167,7 @@
 
       <div class="form-group mb-2">
         <div class="d-flex justify-content-between text-xs font-bold mb-1">
-          <span>المراوغة (Dribbling):</span>
+          <span>{{ i18n.isRtl() ? 'المراوغة (Dribbling):' : 'Dribbling:' }}</span>
           <span class="text-emerald">{{ form.dribbling }}</span>
         </div>
         <input type="range" min="10" max="99" [(ngModel)]="form.dribbling" name="dribbling" class="form-range w-100" />
@@ -164,7 +175,7 @@
 
       <div class="form-group mb-2">
         <div class="d-flex justify-content-between text-xs font-bold mb-1">
-          <span>الدفاع (Defending):</span>
+          <span>{{ i18n.isRtl() ? 'الدفاع (Defending):' : 'Defending:' }}</span>
           <span class="text-emerald">{{ form.defending }}</span>
         </div>
         <input type="range" min="10" max="99" [(ngModel)]="form.defending" name="defending" class="form-range w-100" />
@@ -172,7 +183,7 @@
 
       <div class="form-group mb-2">
         <div class="d-flex justify-content-between text-xs font-bold mb-1">
-          <span>القوة البدنية (Physicality):</span>
+          <span>{{ i18n.isRtl() ? 'القوة البدنية (Physicality):' : 'Physicality:' }}</span>
           <span class="text-emerald">{{ form.physicality }}</span>
         </div>
         <input type="range" min="10" max="99" [(ngModel)]="form.physicality" name="physicality" class="form-range w-100" />
@@ -192,14 +203,14 @@
   </div>
 </div>
 
-<!-- Multi Video Gallery Manager -->
 <div class="form-group mt-4">
   <div class="d-flex justify-content-between align-items-center mb-2">
     <label class="mb-0">
-      <i class="fa-solid fa-film text-primary"></i> معرض فيديوهات الـ CV والمهارات
+      <i class="fa-solid fa-film text-primary"></i>
+      {{ i18n.isRtl() ? 'معرض مقاطع الأداء والمهارات' : 'Performance Clips Gallery' }}
     </label>
     <span class="badge" [class.badge-player]="form.videoUrls.length < 3" [class.bg-gold]="form.videoUrls.length >= 3">
-      {{ form.videoUrls.length }} / 3 فيديوهات
+      {{ form.videoUrls.length }} / 3 {{ i18n.isRtl() ? 'مقاطع' : 'Clips' }}
     </span>
   </div>
 
@@ -210,7 +221,7 @@
         [ngModel]="newVideoUrl"
         (ngModelChange)="newVideoUrlChange.emit($event)"
         name="newVideoUrl"
-        placeholder="أدخل رابط فيديو المهارات..."
+        [placeholder]="i18n.isRtl() ? 'أدخل رابط فيديو المهارات...' : 'Enter performance video link...'"
         class="form-control"
       />
       <button
@@ -218,20 +229,31 @@
         (click)="addVideo.emit()"
         class="btn btn-primary btn-sm whitespace-nowrap"
       >
-        <i class="fa-solid fa-plus"></i> إضافة فيديو
+        <i class="fa-solid fa-plus"></i> {{ i18n.isRtl() ? 'إضافة فيديو' : 'Add Clip' }}
       </button>
     </div>
     <div class="d-flex align-items-center gap-2 mb-3">
-      <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/ogg" (change)="videoFileUpload.emit($event)" class="form-control" aria-label="رفع ملف فيديو" />
-      <span class="text-muted text-sm whitespace-nowrap">أو ارفع ملف فيديو من جهازك</span>
+      <input
+        type="file"
+        accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/ogg"
+        (change)="videoFileUpload.emit($event)"
+        class="form-control"
+        [attr.aria-label]="i18n.isRtl() ? 'رفع ملف فيديو' : 'Upload video file'"
+      />
+      <span class="text-muted text-sm whitespace-nowrap">
+        {{ i18n.isRtl() ? 'أو ارفع ملف فيديو من جهازك' : 'Or upload a video file from your device' }}
+      </span>
     </div>
     @if (isUploadingVideo) {
-      <div class="text-primary text-sm mb-3"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ رفع الفيديو إلى المنصة...</div>
+      <div class="text-primary text-sm mb-3">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        {{ i18n.isRtl() ? 'جارٍ إرفاق الفيديو...' : 'Attaching video...' }}
+      </div>
     }
   } @else {
     <div class="alert alert-info py-2 px-3 mb-3 text-sm d-flex align-items-center gap-2">
       <i class="fa-solid fa-circle-check text-gold"></i>
-      <span>وصلت للحد الأقصى (3/3 فيديوهات). لحذف أو استبدال فيديو، استخدم خيار الحذف بالأسفل.</span>
+      <span>{{ i18n.isRtl() ? 'تم الوصول للحد الأقصى (3/3 مقاطع). لحذف أو استبدال مقطع، استخدم خيار الحذف بالأسفل.' : 'Maximum limit reached (3/3 clips). Remove an existing clip below to add a new one.' }}</span>
     </div>
   }
 
@@ -241,19 +263,19 @@
         <div class="video-playlist-item glass-card p-3 mb-2 d-flex justify-content-between align-items-center gap-3">
           <div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1">
             <span class="badge badge-player flex-shrink-0">
-              <i class="fa-solid fa-play"></i> فيديو {{ $index + 1 }}
+              <i class="fa-solid fa-play"></i> {{ i18n.isRtl() ? 'مقطع' : 'Clip' }} {{ $index + 1 }}
             </span>
             <span class="video-url-text text-truncate font-mono text-sm text-muted dir-ltr">
-              {{ form.uploadedVideoUrls.includes(vid) ? 'مرفوع على المنصة' : vid }}
+              {{ form.uploadedVideoUrls.includes(vid) ? (i18n.isRtl() ? 'مرفق على المنصة' : 'Attached on Platform') : vid }}
             </span>
           </div>
           <button
             type="button"
             (click)="removeVideo.emit($index)"
             class="btn btn-outline-danger btn-xs flex-shrink-0"
-            title="حذف هذا الفيديو"
+            [title]="i18n.isRtl() ? 'حذف هذا الفيديو' : 'Remove clip'"
           >
-            <i class="fa-solid fa-trash-can"></i> حذف
+            <i class="fa-solid fa-trash-can"></i> {{ i18n.isRtl() ? 'حذف' : 'Remove' }}
           </button>
         </div>
       }
@@ -262,19 +284,19 @@
 </div>
 
 <div class="form-group mt-3">
-  <label>رقم الهاتف للتواصل</label>
+  <label>{{ i18n.isRtl() ? 'رقم الهاتف للتواصل' : 'Contact Phone Number' }}</label>
   <input type="text" [(ngModel)]="form.phone" name="phone" class="form-control" />
 </div>
 
 <div class="form-group">
-  <label>نبذة رياضية ومسيرة سابقة</label>
+  <label>{{ i18n.isRtl() ? 'نبذة رياضية ومسيرة سابقة' : 'Athletic Bio & Career History' }}</label>
   <textarea [(ngModel)]="form.bio" name="bio" class="form-control"></textarea>
 </div>
 <div class="form-group">
-  <label>هدف اللاعب</label>
+  <label>{{ i18n.isRtl() ? 'هدف اللاعب' : 'Athletic Goal' }}</label>
   <textarea [(ngModel)]="form.playerGoal" name="playerGoal" class="form-control"></textarea>
 </div>
 <label class="form-check-label mb-3">
   <input type="checkbox" [(ngModel)]="form.availableForTransfer" name="availableForTransfer" />
-  متاح للانتقال أو استقبال عروض
+  {{ i18n.isRtl() ? 'متاح للانتقال أو استقبال عروض' : 'Available for transfer or trial invitations' }}
 </label>

@@ -1,4 +1,4 @@
-/* Home Page — Editorial Dark Luxury */
+/* Home Page — Editorial Dark Luxury (Bilingual RTL & LTR) */
 .home-wrapper {
   overflow-x: hidden;
 }
@@ -11,12 +11,11 @@
   padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(3rem, 6vw, 5rem);
   border-bottom: 1px solid var(--rule);
 
-  /* Subtle radial glow behind hero */
   &::before {
     content: '';
     position: absolute;
     top: 0;
-    inset-inline-start: 50%;
+    left: 50%;
     transform: translateX(-50%);
     width: 600px;
     height: 400px;
@@ -25,7 +24,10 @@
     z-index: 0;
   }
 
-  .hero-container { position: relative; z-index: 2; }
+  .hero-container {
+    position: relative;
+    z-index: 2;
+  }
 
   .hero-content {
     max-width: 840px;
@@ -36,46 +38,42 @@
     text-align: center;
   }
 
-  /* Eyebrow pill label — مثل الموقع المرجعي */
   .hero-tag {
     display: inline-flex;
     align-items: center;
     gap: .45rem;
-    padding: .32rem 1rem;
+    padding: .35rem 1.1rem;
     border-radius: var(--radius-full);
     background: rgba(201,151,74,.09);
     border: 1px solid rgba(201,151,74,.28);
-    font-size: .78rem;
+    font-size: .8rem;
     font-weight: 600;
-    letter-spacing: .06em;
     color: var(--acc);
     margin-bottom: 1.35rem;
-    text-transform: uppercase;
   }
 
-  /* Large editorial heading */
   .hero-title {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-size: clamp(2rem, 4.8vw, 3.1rem);
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.25;
     margin-bottom: 1.1rem;
-    letter-spacing: -.5px;
 
     .highlight {
       color: var(--acc);
-      font-style: italic;
     }
 
-    @media (max-width: 768px) { font-size: 1.85rem; }
+    @media (max-width: 768px) {
+      font-size: 1.85rem;
+    }
   }
 
   .hero-subtitle {
-    font-size: clamp(.9rem, 2vw, 1.05rem);
+    font-size: clamp(.92rem, 2vw, 1.05rem);
     color: var(--mute);
     margin-bottom: 2rem;
-    line-height: 1.7;
-    max-width: 620px;
+    line-height: 1.75;
+    max-width: 640px;
   }
 
   .hero-actions {
@@ -89,22 +87,23 @@
 }
 
 /* ══════════════════════════════════════════
-   Stats Bar — editorial numbered style
+   Stats Bar
 ══════════════════════════════════════════ */
 .hero-stats-wrapper {
   width: 100%;
 
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;                          /* thin rule between items */
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
     background: var(--rule);
     border: 1px solid var(--rule);
     border-radius: var(--radius-md);
     overflow: hidden;
 
-    @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
-    @media (max-width: 500px) { grid-template-columns: 1fr; }
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   .stat-card {
@@ -115,7 +114,9 @@
     gap: 1rem;
     transition: background .2s ease;
 
-    &:hover { background: var(--bg-card-2); }
+    &:hover {
+      background: var(--bg-card-2);
+    }
 
     .stat-icon-wrap {
       width: 44px;
@@ -128,34 +129,32 @@
       font-size: 1.2rem;
       border: 1px solid var(--rule);
 
-      &.icon-players   { background: rgba(201,151,74,.1);  color: var(--acc);  }
-      &.icon-academies { background: rgba(176,90,47,.1);   color: #D4825A;     }
-      &.icon-clubs     { background: rgba(148,163,184,.08);color: #94a3b8;     }
-      &.icon-scouting  { background: rgba(167,139,250,.08);color: #a78bfa;     }
+      &.icon-players   { background: rgba(201,151,74,.1);   color: var(--acc); }
+      &.icon-academies { background: rgba(176,90,47,.1);    color: #D4825A;    }
+      &.icon-clubs     { background: rgba(148,163,184,.08); color: #94a3b8;    }
+      &.icon-scouting  { background: rgba(167,139,250,.08); color: #a78bfa;    }
     }
 
     .stat-content {
       display: flex;
       flex-direction: column;
-      text-align: right;
+      text-align: start;
 
-      /* Large serif number — like reference site */
       .number {
         font-family: var(--font-num);
         font-size: 1.85rem;
         font-weight: 700;
         color: var(--ink);
         line-height: 1;
-        letter-spacing: -.04em;
+        letter-spacing: -.03em;
       }
 
       .label {
-        font-size: .75rem;
+        font-size: .78rem;
         color: var(--mute);
         font-weight: 500;
         margin-top: .3rem;
         white-space: nowrap;
-        letter-spacing: .03em;
       }
     }
   }
@@ -173,7 +172,9 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 1.25rem;
 
-    @media (max-width: 960px)  { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   .bento-tile {
@@ -182,23 +183,21 @@
     flex-direction: column;
     justify-content: space-between;
     min-height: 220px;
+    text-align: start;
 
-    /* eyebrow */
     .tile-badge {
-      font-size: .72rem;
-      font-weight: 600;
+      font-size: .78rem;
+      font-weight: 700;
       color: var(--mute);
       margin-bottom: .9rem;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: .35rem;
-      letter-spacing: .1em;
-      text-transform: uppercase;
+      gap: .4rem;
     }
 
     h3 {
       font-family: var(--font-display);
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 700;
       margin-bottom: .55rem;
       color: var(--ink);
@@ -206,8 +205,8 @@
 
     p {
       color: var(--mute);
-      font-size: .86rem;
-      line-height: 1.6;
+      font-size: .88rem;
+      line-height: 1.65;
       flex: 1;
       margin-bottom: 1.1rem;
     }
@@ -215,36 +214,42 @@
     .tile-preview-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: .4rem;
+      gap: .45rem;
       margin-bottom: 1rem;
 
       .tag-pill {
         background: rgba(201,151,74,.07);
         border: 1px solid rgba(201,151,74,.18);
-        padding: .25rem .65rem;
+        padding: .28rem .7rem;
         border-radius: var(--radius-full);
-        font-size: .73rem;
+        font-size: .75rem;
         color: var(--ink);
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: .3rem;
+        gap: .35rem;
       }
+    }
+
+    .btn {
+      align-self: flex-start;
     }
   }
 
   .bento-tile-large {
     grid-column: span 2;
-    @media (max-width: 960px) { grid-column: span 1; }
+    @media (max-width: 960px) {
+      grid-column: span 1;
+    }
   }
 }
 
 /* ══════════════════════════════════════════
-   Section Headers — editorial style
+   Section Headers
 ══════════════════════════════════════════ */
 .section-header {
   margin-bottom: 2.25rem;
+  text-align: start;
 
-  /* Eyebrow line above h2 — like reference */
   &::before {
     content: '';
     display: block;
@@ -255,14 +260,24 @@
     border-radius: 2px;
   }
 
+  &.text-center {
+    text-align: center;
+
+    &::before {
+      margin-inline: auto;
+    }
+  }
+
   &.flex-between {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
 
-    &::before { display: none; }    /* no line in flex mode */
+    &::before {
+      display: none;
+    }
   }
 
   h2 {
@@ -275,7 +290,7 @@
 
   p {
     color: var(--mute);
-    font-size: .9rem;
+    font-size: .92rem;
     line-height: 1.55;
   }
 }

@@ -2,6 +2,17 @@ export interface AuthPageMessages {
   loginPageTitle: string;
   registerPageTitle: string;
   verifyPageTitle: string;
+  loginHeading: string;
+  loginSubtitle: string;
+  loginResendActivation: string;
+  loginEmailLabel: string;
+  loginEmailPlaceholder: string;
+  loginPasswordLabel: string;
+  loginPasswordPlaceholder: string;
+  loginSigningInBtn: string;
+  loginSubmitBtn: string;
+  loginNoAccountPrompt: string;
+  loginCreateAccountLink: string;
   requiredCredentials: string;
   invalidEmail: string;
   loginRejected: string;
@@ -35,6 +46,17 @@ export const AUTH_MESSAGES: Record<'ar' | 'en', AuthPageMessages> = {
     loginPageTitle: 'تسجيل الدخول | الكورة لعبتنا',
     registerPageTitle: 'إنشاء حساب جديد | الكورة لعبتنا',
     verifyPageTitle: 'تأكيد الحساب | الكورة لعبتنا',
+    loginHeading: 'تسجيل الدخول',
+    loginSubtitle: 'مرحباً بعودتك! ادخل إلى حسابك لمتابعة استكشاف المواهب الرياضية',
+    loginResendActivation: 'إعادة إرسال رابط تفعيل الحساب',
+    loginEmailLabel: 'البريد الإلكتروني',
+    loginEmailPlaceholder: 'example@domain.com',
+    loginPasswordLabel: 'كلمة المرور',
+    loginPasswordPlaceholder: '••••••••',
+    loginSigningInBtn: 'جارٍ تسجيل الدخول...',
+    loginSubmitBtn: 'تسجيل الدخول',
+    loginNoAccountPrompt: 'ليس لديك حساب بعد؟',
+    loginCreateAccountLink: 'إنشاء حساب جديد',
     requiredCredentials: 'يرجى إدخال البريد الإلكتروني وكلمة المرور للمتابعة.',
     invalidEmail: 'يرجى إدخال عنوان بريد إلكتروني بصيغة صحيحة.',
     loginRejected:
@@ -74,6 +96,17 @@ export const AUTH_MESSAGES: Record<'ar' | 'en', AuthPageMessages> = {
     loginPageTitle: 'Sign In | ElKora Le3betna',
     registerPageTitle: 'Create Account | ElKora Le3betna',
     verifyPageTitle: 'Account Verification | ElKora Le3betna',
+    loginHeading: 'Sign In',
+    loginSubtitle: 'Welcome back! Sign in to your account to continue sports talent scouting',
+    loginResendActivation: 'Request a new account activation link',
+    loginEmailLabel: 'Email Address',
+    loginEmailPlaceholder: 'example@domain.com',
+    loginPasswordLabel: 'Password',
+    loginPasswordPlaceholder: '••••••••',
+    loginSigningInBtn: 'Signing in...',
+    loginSubmitBtn: 'Sign In',
+    loginNoAccountPrompt: "Don't have an account yet?",
+    loginCreateAccountLink: 'Create Account',
     requiredCredentials: 'Please enter your email address and password to continue.',
     invalidEmail: 'Please enter a valid email address.',
     loginRejected:

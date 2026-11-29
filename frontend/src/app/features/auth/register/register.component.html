@@ -188,7 +188,8 @@
           </div>
 
           <button type="button" (click)="goToProfileDetails()" class="btn btn-primary btn-lg w-100 mt-4">
-            {{ i18n.isRtl() ? 'متابعة إلى بيانات الحساب' : 'Continue to Account Details' }} <i class="fa-solid fa-arrow-left"></i>
+            {{ i18n.isRtl() ? 'متابعة إلى بيانات الحساب' : 'Continue to Account Details' }}
+            <i class="fa-solid" [class.fa-arrow-left]="i18n.isRtl()" [class.fa-arrow-right]="!i18n.isRtl()"></i>
           </button>
 
         } @else if (selectedRole === 'ACADEMY') {
@@ -234,7 +235,7 @@
             <label>{{ i18n.isRtl() ? 'الفئات العمرية المقبولة' : 'Accepted Age Groups' }}</label>
             <div class="chip-group">
               @for (group of ageGroups; track group) {
-                <button type="button" class="chip" [class.selected]="isAgeGroupSelected(group)" (click)="toggleAgeGroup(group)">{{ group }}</button>
+                <button type="button" class="chip" [class.selected]="isAgeGroupSelected(group)" (click)="toggleAgeGroup(group)">{{ group === 'سنيور' && !i18n.isRtl() ? 'Senior' : group }}</button>
               }
             </div>
           </div>
@@ -336,7 +337,8 @@
         <div class="d-flex gap-2 mt-4">
           @if (selectedRole === 'PLAYER' && step === 2) {
             <button type="button" (click)="goToAccountDetails()" class="btn btn-outline flex-grow-1">
-              <i class="fa-solid fa-arrow-right"></i> {{ i18n.isRtl() ? 'رجوع' : 'Back' }}
+              <i class="fa-solid" [class.fa-arrow-right]="i18n.isRtl()" [class.fa-arrow-left]="!i18n.isRtl()"></i>
+              {{ i18n.isRtl() ? 'رجوع' : 'Back' }}
             </button>
           }
           <button type="submit" [disabled]="isLoading || registerForm.invalid || registrationCompleted" class="btn btn-primary btn-lg flex-grow-1">

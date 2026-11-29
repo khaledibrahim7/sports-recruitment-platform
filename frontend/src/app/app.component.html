@@ -1,20 +1,22 @@
-<app-navbar></app-navbar>
-<app-toast></app-toast>
+<div class="app-shell" [attr.dir]="i18n.isRtl() ? 'rtl' : 'ltr'" [attr.lang]="i18n.lang()">
+  <app-navbar></app-navbar>
+  <app-toast></app-toast>
 
-<main class="main-content">
-  <router-outlet></router-outlet>
-</main>
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
 
-@defer (on idle) {
-  <app-ai-chat-widget></app-ai-chat-widget>
-}
+  @defer (on idle) {
+    <app-ai-chat-widget></app-ai-chat-widget>
+  }
 
-<footer class="app-footer">
-  <div class="container text-center py-4">
-    <p class="text-muted">
-      {{ i18n.isRtl()
-        ? '© 2026 جميع الحقوق محفوظة — المنظومة الوطنية للتكشيف واستكشاف المواهب الرياضية'
-        : '© 2026 All Rights Reserved — National Sports Scouting & Talent Platform' }}
-    </p>
-  </div>
-</footer>
+  <footer class="app-footer">
+    <div class="container text-center py-4">
+      <p class="text-muted">
+        {{ i18n.isRtl()
+          ? '© 2026 جميع الحقوق محفوظة — المنظومة الوطنية للتكشيف واستكشاف المواهب الرياضية'
+          : '© 2026 All Rights Reserved — National Sports Scouting & Talent Platform' }}
+      </p>
+    </div>
+  </footer>
+</div>

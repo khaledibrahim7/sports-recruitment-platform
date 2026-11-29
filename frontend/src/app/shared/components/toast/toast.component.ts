@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
@@ -9,7 +10,7 @@ import { ToastService } from '../../../core/services/toast.service';
   imports: [CommonModule],
   template: `
     @if (toastService.toasts().length > 0) {
-      <div class="toast-container" role="region" aria-live="polite" aria-label="التنبيهات">
+      <div class="toast-container" role="region" aria-live="polite" [attr.aria-label]="i18n.isRtl() ? 'التنبيهات' : 'Notifications'">
         @for (toast of toastService.toasts(); track toast.id) {
           <div class="toast-item" [class]="'toast-' + toast.type" role="alert">
             <i class="fa-solid"
@@ -18,7 +19,7 @@ import { ToastService } from '../../../core/services/toast.service';
                [class.fa-circle-check]="toast.type === 'success'"
                [class.fa-circle-info]="toast.type === 'info'"></i>
             <span class="toast-text">{{ toast.message }}</span>
-            <button type="button" class="toast-close" (click)="toastService.dismiss(toast.id)" aria-label="إغلاق التنبيه">
+            <button type="button" class="toast-close" (click)="toastService.dismiss(toast.id)" [attr.aria-label]="i18n.isRtl() ? 'إغلاق التنبيه' : 'Dismiss notification'">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
@@ -30,7 +31,7 @@ import { ToastService } from '../../../core/services/toast.service';
     .toast-container {
       position: fixed;
       top: 5rem;
-      left: 1.25rem;
+      inset-inline-end: 1.25rem;
       z-index: 9500;
       display: flex;
       flex-direction: column;
@@ -52,6 +53,7 @@ import { ToastService } from '../../../core/services/toast.service';
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
       font-size: 0.85rem;
       font-weight: 600;
+      text-align: start;
       animation: fadeIn 0.2s ease;
     }
     .toast-error {
@@ -87,5 +89,6 @@ import { ToastService } from '../../../core/services/toast.service';
   `]
 })
 export class ToastComponent {
+  public readonly i18n = inject(I18nService);
   public readonly toastService = inject(ToastService);
 }

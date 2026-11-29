@@ -10,15 +10,13 @@
 @import '@fontsource/cairo/arabic-700.css';
 @import '@fontsource/cairo/arabic-800.css';
 @import '@fontsource/cairo/arabic-900.css';
-@import '@fontsource/playfair-display/latin-700.css';
-@import '@fontsource/playfair-display/latin-800.css';
-@import '@fontsource/playfair-display/latin-700-italic.css';
-@import '@fontsource/playfair-display/latin-800-italic.css';
 @import '@fontsource/hanken-grotesk/latin-300.css';
 @import '@fontsource/hanken-grotesk/latin-400.css';
 @import '@fontsource/hanken-grotesk/latin-500.css';
 @import '@fontsource/hanken-grotesk/latin-600.css';
 @import '@fontsource/hanken-grotesk/latin-700.css';
+@import '@fontsource/hanken-grotesk/latin-800.css';
+@import '@fontsource/hanken-grotesk/latin-900.css';
 
 :root {
   /* ── Colour Palette ── */
@@ -38,10 +36,10 @@
   --acc-2-hover: #C4673A;
 
   /* ── Typography ── */
-  --font-sans:    'Cairo', 'Hanken Grotesk', system-ui, sans-serif;
-  --font-serif:   'Playfair Display', Georgia, serif;
-  --font-display: 'Playfair Display', 'Cairo', serif;
-  --font-num:     'Hanken Grotesk', 'Cairo', sans-serif;
+  --font-sans:    'Hanken Grotesk', 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-serif:   'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
+  --font-display: 'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
+  --font-num:     'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
 
   /* ── Spacing & Radius ── */
   --radius-xs:   4px;
@@ -72,7 +70,42 @@
   padding: 0;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
+
+html[dir="rtl"],
+html[dir="rtl"] body,
+.app-shell[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  --font-sans:    'Cairo', 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --font-serif:   'Cairo', 'Hanken Grotesk', system-ui, sans-serif;
+  --font-display: 'Cairo', 'Hanken Grotesk', system-ui, sans-serif;
+  --font-num:     'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
+}
+
+html[dir="ltr"],
+html[dir="ltr"] body,
+.app-shell[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+  --font-sans:    'Hanken Grotesk', 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-serif:   'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
+  --font-display: 'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
+  --font-num:     'Hanken Grotesk', 'Cairo', system-ui, sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+
+  .main-content {
+    flex: 1;
+  }
+}
 
 body {
   font-family: var(--font-sans);
@@ -121,10 +154,9 @@ h3 { font-size: clamp(1.1rem, 2vw, 1.3rem); }
   margin-bottom: .5rem;
 }
 
-/* Serif display heading */
+/* Display heading */
 .display-heading {
   font-family: var(--font-display);
-  font-style: italic;
   color: var(--acc);
 }
 
@@ -139,7 +171,7 @@ h3 { font-size: clamp(1.1rem, 2vw, 1.3rem); }
 .text-secondary{ color: var(--acc-2)!important; }
 .text-gold     { color: var(--acc)  !important; }
 .text-muted    { color: var(--mute) !important; }
-.highlight     { color: var(--acc); font-style: italic; }
+.highlight     { color: var(--acc); }
 
 /* ── Editorial Card ── */
 .glass-card {
@@ -314,7 +346,7 @@ h3 { font-size: clamp(1.1rem, 2vw, 1.3rem); }
   .card-badge {
     position: absolute;
     top: .75rem;
-    right: .75rem;
+    inset-inline-end: .75rem;
   }
 
   .player-avatar {
@@ -422,6 +454,7 @@ h3 { font-size: clamp(1.1rem, 2vw, 1.3rem); }
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: .87rem;
+    text-align: start;
     outline: none;
     transition: all .2s ease;
 

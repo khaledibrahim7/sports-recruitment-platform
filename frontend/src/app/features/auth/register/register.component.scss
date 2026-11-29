@@ -9,6 +9,7 @@
     width: 100%;
     max-width: 680px;
     padding: 2.5rem;
+    text-align: start;
 
     h2 {
       font-size: 1.9rem;
@@ -39,7 +40,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
       color: var(--text-muted);
-      font-family: var(--font-family);
+      font-family: var(--font-sans);
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
@@ -74,29 +75,28 @@
     }
   }
 
-  .alert-danger {
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    color: #fca5a5;
+  .alert-danger,
+  .alert-success {
     padding: 0.85rem 1rem;
     border-radius: var(--radius-sm);
     font-size: 0.9rem;
     margin-bottom: 1.5rem;
+    text-align: start;
+  }
+
+  .alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
     display: flex;
     align-items: center;
     gap: 0.6rem;
   }
 
-  .form-section-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-main);
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  .alert-success {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
   }
 
   .grid-2 {
@@ -119,6 +119,10 @@
     border-top: 1px solid var(--border-color);
     padding-top: 1.25rem;
     margin-top: 1.5rem;
+
+    p {
+      margin-bottom: 0;
+    }
   }
 
   .registration-progress {
@@ -133,7 +137,7 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     white-space: nowrap;
 
     span {
@@ -146,9 +150,14 @@
       font-weight: 700;
     }
 
-    &.active, &.complete {
-      color: var(--primary-color);
-      span { border-color: var(--primary-color); background: rgba(16, 185, 129, 0.12); }
+    &.active,
+    &.complete {
+      color: var(--acc, #C9974A);
+
+      span {
+        border-color: var(--acc, #C9974A);
+        background: rgba(201, 151, 74, 0.1);
+      }
     }
   }
 
@@ -156,7 +165,10 @@
     height: 1px;
     flex: 1;
     background: var(--border-color);
-    &.complete { background: var(--primary-color); }
+
+    &.complete {
+      background: var(--acc, #C9974A);
+    }
   }
 
   .registration-section-heading {
@@ -166,47 +178,59 @@
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--border-color);
+    text-align: start;
 
-    > i { color: var(--primary-color); font-size: 1.4rem; }
-    h3 { margin: 0; font-size: 1.1rem; color: var(--text-main); }
-    p { margin: 0.25rem 0 0; font-size: 0.83rem; }
-  }
-
-  // ── Progress & Section colors → editorial gold ──
-  .progress-step {
-    &.active, &.complete {
+    > i {
       color: var(--acc, #C9974A);
-      span {
-        border-color: var(--acc, #C9974A);
-        background: rgba(201, 151, 74, 0.1);
-      }
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    p {
+      margin: 0.25rem 0 0;
+      font-size: 0.84rem;
     }
   }
 
-  .progress-line {
-    &.complete { background: var(--acc, #C9974A); }
+  .required-mark {
+    color: #f87171;
   }
 
-  .registration-section-heading {
-    > i { color: var(--acc, #C9974A); }
+  .field-help {
+    color: var(--mute, #7A7168);
+    font-size: 0.76rem;
+    display: block;
+    margin-top: .35rem;
+    text-align: start;
   }
-
-  .required-mark { color: #f87171; }
-  .field-help { color: var(--mute, #7A7168); font-size: 0.76rem; display: block; margin-top: .35rem; }
 
   .consent-row {
     display: flex;
     align-items: flex-start;
     gap: .65rem;
     color: var(--mute, #7A7168);
-    font-size: .84rem;
+    font-size: .85rem;
     line-height: 1.6;
     cursor: pointer;
-    input { margin-top: .3rem; accent-color: var(--acc, #C9974A); }
-    a { color: var(--acc, #C9974A); }
+    text-align: start;
+
+    input {
+      margin-top: .3rem;
+      accent-color: var(--acc, #C9974A);
+      flex-shrink: 0;
+    }
+
+    a {
+      color: var(--acc, #C9974A);
+    }
   }
 
-  // ── Chip Group (Age Groups multi-select) ──
   .chip-group {
     display: flex;
     flex-wrap: wrap;
@@ -222,7 +246,7 @@
     color: var(--mute, #7A7168);
     font-size: .8rem;
     font-weight: 600;
-    font-family: var(--font-sans, 'Cairo', sans-serif);
+    font-family: var(--font-sans);
     cursor: pointer;
     transition: all .18s ease;
 
@@ -238,7 +262,7 @@
     }
   }
 
-  // ── Toggle Switch (available for transfer / actively recruiting) ──
+  /* ── Direction-aware Toggle Switch (works identically in RTL & LTR) ── */
   .toggle-field {
     display: flex;
     align-items: center;
@@ -248,12 +272,14 @@
     background: rgba(201,151,74,.05);
     border: 1px solid rgba(201,151,74,.15);
     border-radius: var(--radius-sm, 8px);
+    text-align: start;
   }
 
   .toggle-field-info {
     display: flex;
     flex-direction: column;
     gap: .2rem;
+    text-align: start;
   }
 
   .toggle-field-label {
@@ -284,41 +310,39 @@
       &:checked + .toggle-track {
         background: var(--acc, #C9974A);
 
-        .toggle-thumb { transform: translateX(-22px); }
+        .toggle-thumb {
+          inset-inline-start: calc(100% - 23px);
+        }
       }
     }
   }
 
   .toggle-track {
+    position: relative;
     width: 48px;
     height: 26px;
-    background: rgba(255,255,255,.1);
+    background: rgba(255,255,255,.12);
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.12);
-    display: flex;
-    align-items: center;
-    padding: 2px 3px;
+    border: 1px solid rgba(255,255,255,.14);
     transition: background .2s ease;
-
-    [dir="rtl"] & { justify-content: flex-end; }
   }
 
   .toggle-thumb {
+    position: absolute;
+    top: 2px;
+    inset-inline-start: 3px;
     width: 20px;
     height: 20px;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 1px 4px rgba(0,0,0,.4);
-    transition: transform .22s cubic-bezier(.16,1,.3,1);
-    margin-inline-start: auto;
-    transform: translateX(0);
+    transition: inset-inline-start .22s cubic-bezier(.16,1,.3,1);
   }
 
-  // ── Responsive ──
   @media (max-width: 640px) {
     .auth-card { padding: 1.5rem 1.1rem; }
     .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    .progress-step { font-size: .72rem; }
+    .progress-step { font-size: .74rem; }
     .toggle-field { flex-direction: column; align-items: flex-start; }
   }
 }

@@ -5,6 +5,7 @@ import {
   OnInit,
   PLATFORM_ID,
   computed,
+  effect,
   inject
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
@@ -12,7 +13,6 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import { USER_MESSAGES } from '../../core/config/user-messages.catalog';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { PlayerService } from '../../core/services/player.service';
 import { AcademyService } from '../../core/services/academy.service';
@@ -40,6 +40,7 @@ export class HomeComponent implements OnInit {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   public readonly i18n = inject(I18nService);
+  public readonly t = computed(() => this.i18n.pages().home);
   public readonly authService = inject(AuthService);
   private readonly playerService = inject(PlayerService);
   private readonly academyService = inject(AcademyService);
@@ -51,37 +52,37 @@ export class HomeComponent implements OnInit {
   public readonly userRole = computed(() => this.currentUser()?.role);
   public readonly userDisplayName = computed(() => {
     const user = this.currentUser();
-    if (!user) return 'المستخدم';
-    return user.email ? user.email.split('@')[0] : 'المستخدم';
+    const fallback = this.t().defaultUserLabel;
+    if (!user) return fallback;
+    return user.email ? user.email.split('@')[0] : fallback;
   });
 
   public featuredPlayers: PublicPlayerProfile[] = [];
   public registeredPlayerCount = 0;
   public isLoadingFeatured = false;
-  public featuredLoadError = '';
+  public hasFeaturedLoadError = false;
   public featuredAcademies: AcademyProfile[] = [];
   public featuredClubs: ClubProfile[] = [];
   public readonly playerPositionLabels = PlayerPositionLabels;
-
-  public get spotlightPlayer(): PublicPlayerProfile | null {
-    return this.featuredPlayers.length > 0 ? this.featuredPlayers[0] : null;
-  }
-
-  public mediaUrl(value?: string | null): string {
-    return this.playerService.imageUrl(value);
-  }
 
   public isVideoModalOpen = false;
   public selectedVideoUrl = '';
   public selectedVideoUrls: string[] = [];
   public selectedPlayerName = '';
 
-  ngOnInit(): void {
-    const pageMeta = this.i18n.pages().home;
+  private readonly syncSeoEffect = effect(() => {
+    const pageMeta = this.t();
     this.title.setTitle(pageMeta.pageTitle);
     this.meta.updateTag({ name: 'description', content: pageMeta.metaDescription });
     this.meta.updateTag({ property: 'og:title', content: pageMeta.pageTitle });
     this.meta.updateTag({ property: 'og:description', content: pageMeta.metaDescription });
+  });
+
+  public mediaUrl(value?: string | null): string {
+    return this.playerService.imageUrl(value);
+  }
+
+  ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loadFeaturedData();
     }
@@ -113,7 +114,7 @@ export class HomeComponent implements OnInit {
 
   private loadFeaturedData(forceRefresh = false): void {
     this.isLoadingFeatured = true;
-    this.featuredLoadError = '';
+    this.hasFeaturedLoadError = false;
     this.cdr.markForCheck();
 
     forkJoin({
@@ -142,9 +143,7 @@ export class HomeComponent implements OnInit {
         hasFailure = true;
       }
 
-      if (hasFailure) {
-        this.featuredLoadError = USER_MESSAGES.CATALOG.HOME_PARTIAL_REFRESH;
-      }
+      this.hasFeaturedLoadError = hasFailure;
       this.isLoadingFeatured = false;
       this.cdr.markForCheck();
     });

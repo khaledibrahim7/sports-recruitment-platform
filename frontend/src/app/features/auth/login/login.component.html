@@ -2,26 +2,30 @@
   <div class="glass-card auth-card">
     <div class="auth-header text-center">
       <div class="auth-icon">
-        <i class="fa-solid fa-right-to-bracket text-primary"></i>
+        <i class="fa-solid fa-right-to-bracket text-primary" [class.fa-flip-horizontal]="i18n.isRtl()"></i>
       </div>
-      <h2>{{ i18n.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}</h2>
-      <p>{{ i18n.isRtl() ? 'مرحباً بعودتك! ادخل حسابك لمتابعة استكشاف المواهب' : 'Welcome back! Access your account to continue talent scouting' }}</p>
+      <h2>{{ t().loginHeading }}</h2>
+      <p>{{ t().loginSubtitle }}</p>
     </div>
 
-    @if (errorMessage) {
+    @if (activeErrorMessage) {
       <div class="alert alert-danger" role="alert">
-        <i class="fa-solid fa-circle-exclamation"></i> {{ errorMessage }}
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span>{{ activeErrorMessage }}</span>
       </div>
     }
     @if (requiresVerification) {
       <p class="text-center mb-3">
-        <a routerLink="/verify-account">{{ i18n.isRtl() ? 'إعادة إرسال رابط تفعيل الحساب' : 'Request a new account activation link' }}</a>
+        <a routerLink="/verify-account" class="verify-link">
+          <i class="fa-solid fa-envelope-circle-check"></i>
+          {{ t().loginResendActivation }}
+        </a>
       </p>
     }
 
     <form (ngSubmit)="onSubmit()" class="auth-form">
       <div class="form-group">
-        <label for="email">{{ i18n.isRtl() ? 'البريد الإلكتروني' : 'Email Address' }}</label>
+        <label for="email">{{ t().loginEmailLabel }}</label>
         <input
           type="email"
           id="email"
@@ -32,13 +36,14 @@
           autocomplete="email"
           inputmode="email"
           autocapitalize="off"
-          placeholder="example@domain.com"
-          class="form-control"
+          dir="ltr"
+          [placeholder]="t().loginEmailPlaceholder"
+          class="form-control ltr-input"
         />
       </div>
 
       <div class="form-group">
-        <label for="password">{{ i18n.isRtl() ? 'كلمة المرور' : 'Password' }}</label>
+        <label for="password">{{ t().loginPasswordLabel }}</label>
         <input
           type="password"
           id="password"
@@ -46,24 +51,27 @@
           [(ngModel)]="password"
           required
           autocomplete="current-password"
-          placeholder="••••••••"
-          class="form-control"
+          dir="ltr"
+          [placeholder]="t().loginPasswordPlaceholder"
+          class="form-control ltr-input"
         />
       </div>
 
       <button type="submit" [disabled]="isLoading" class="btn btn-primary btn-lg w-100">
         @if (isLoading) {
-          <i class="fa-solid fa-spinner fa-spin"></i> {{ i18n.isRtl() ? 'جاري الدخول...' : 'Signing in...' }}
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>{{ t().loginSigningInBtn }}</span>
         } @else {
-          <i class="fa-solid fa-right-to-bracket"></i> {{ i18n.isRtl() ? 'تسجيل الدخول' : 'Sign In' }}
+          <i class="fa-solid fa-right-to-bracket" [class.fa-flip-horizontal]="i18n.isRtl()"></i>
+          <span>{{ t().loginSubmitBtn }}</span>
         }
       </button>
     </form>
 
     <div class="auth-footer text-center">
       <p>
-        {{ i18n.isRtl() ? 'ليس لديك حساب بعد؟' : "Don't have an account yet?" }}
-        <a routerLink="/register" class="text-primary font-weight-bold">{{ i18n.isRtl() ? 'إنشاء حساب جديد' : 'Create Account' }}</a>
+        {{ t().loginNoAccountPrompt }}
+        <a routerLink="/register" class="text-primary font-semibold ms-1">{{ t().loginCreateAccountLink }}</a>
       </p>
     </div>
   </div>

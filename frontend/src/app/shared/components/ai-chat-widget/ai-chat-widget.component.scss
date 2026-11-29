@@ -1,4 +1,4 @@
-:host { position: fixed; bottom: 2rem; left: 2rem; z-index: 9000; font-family: 'Cairo', sans-serif; }
+:host { position: fixed; bottom: 2rem; inset-inline-end: 2rem; z-index: 9000; font-family: var(--font-sans); }
 
 /* ── FAB Button ── */
 .ai-fab {
@@ -26,7 +26,7 @@
 .fab-label { font-weight: 800; font-size: 0.85rem; }
 .fab-close-label { font-weight: 800; font-size: 0.85rem; }
 .unread-dot {
-  position: absolute; top: -6px; right: -6px;
+  position: absolute; top: -6px; inset-inline-end: -6px;
   background: #ff4d4d; color: #fff; font-size: 0.65rem;
   width: 18px; height: 18px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; font-weight: 800;
@@ -34,13 +34,14 @@
 
 /* ── Chat Panel ── */
 .ai-chat-panel {
-  position: absolute; bottom: 68px; left: 0;
+  position: absolute; bottom: 68px; inset-inline-end: 0;
   width: min(390px, calc(100vw - 2.5rem)); max-height: 580px;
   background: #0d1426; border: 1px solid rgba(0,255,135,0.2);
   border-radius: 20px; overflow: hidden;
   display: flex; flex-direction: column;
   box-shadow: 0 24px 60px rgba(0,0,0,0.7);
   animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-align: start;
 }
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px) scale(0.95); }
@@ -83,7 +84,7 @@
   background: rgba(0,255,135,0.1); border: 1px solid rgba(0,255,135,0.25);
   color: #00ff87; border-radius: 20px; padding: 0.3rem 0.65rem;
   font-size: 0.72rem; font-weight: 700; cursor: pointer;
-  font-family: 'Cairo', sans-serif; transition: all 0.2s;
+  font-family: var(--font-sans); transition: all 0.2s;
   flex-shrink: 0;
   i { font-size: 0.7rem; }
   &:hover { background: rgba(0,255,135,0.2); border-color: rgba(0,255,135,0.4); }
@@ -102,7 +103,7 @@
   background: rgba(0,255,135,0.07); border: 1px solid rgba(0,255,135,0.2);
   color: rgba(255,255,255,0.8); border-radius: 20px;
   padding: 0.3rem 0.75rem; font-size: 0.75rem; cursor: pointer;
-  transition: all 0.2s; font-family: 'Cairo', sans-serif;
+  transition: all 0.2s; font-family: var(--font-sans);
   &:hover { background: rgba(0,255,135,0.15); color: #fff; }
 }
 
@@ -125,6 +126,7 @@
 .msg-bubble {
   max-width: 75%; padding: 0.6rem 0.9rem; border-radius: 16px;
   font-size: 0.82rem; line-height: 1.5; color: rgba(255,255,255,0.9);
+  text-align: start;
 }
 .message.agent .msg-bubble {
   background: rgba(255,255,255,0.06);
@@ -134,7 +136,7 @@
 .message.user .msg-bubble {
   background: linear-gradient(135deg, rgba(0,255,135,0.15), rgba(0,200,255,0.1));
   border: 1px solid rgba(0,255,135,0.2);
-  border-bottom-right-radius: 4px; text-align: right;
+  border-bottom-right-radius: 4px; text-align: start;
 }
 .msg-time { font-size: 0.65rem; color: rgba(255,255,255,0.3); margin-top: 0.25rem; }
 
@@ -162,7 +164,8 @@
 .chat-input {
   flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
   border-radius: 10px; color: #fff; padding: 0.55rem 0.85rem;
-  font-size: 0.82rem; font-family: 'Cairo', sans-serif;
+  font-size: 0.82rem; font-family: var(--font-sans);
+  text-align: start;
   outline: none; transition: border-color 0.2s;
   &:focus { border-color: rgba(0,255,135,0.4); }
   &::placeholder { color: rgba(255,255,255,0.3); }
@@ -174,7 +177,7 @@
   font-size: 0.82rem; font-weight: 800;
   display: flex; align-items: center; gap: 0.35rem;
   transition: all 0.2s; flex-shrink: 0;
-  font-family: 'Cairo', sans-serif;
+  font-family: var(--font-sans);
   i { font-size: 0.85rem; }
   .send-label { white-space: nowrap; }
   &:hover:not(:disabled) { transform: scale(1.04); box-shadow: 0 4px 16px rgba(0,255,135,0.4); }

@@ -80,8 +80,14 @@ export class I18nService {
     if (!isPlatformBrowser(this.platformId) || !this.document?.documentElement) {
       return;
     }
+    const dir = lang === 'ar' ? 'rtl' : 'ltr';
     const html = this.document.documentElement;
     html.lang = lang;
-    html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    html.dir = dir;
+    if (this.document.body) {
+      this.document.body.dir = dir;
+    }
+    const layout = LAYOUT_MESSAGES[lang];
+    this.document.title = `${layout.brandTitleFirst} ${layout.brandTitleHighlight} — ${layout.brandSubtitle}`;
   }
 }

@@ -16,7 +16,7 @@ public class RefreshSession {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "token_hash", nullable = false, length = 64, unique = true)
+    @Column(name = "token_hash", nullable = false, length = 64, unique = true, columnDefinition = "CHAR(64)")
     private String tokenHash;
 
     @Column(name = "created_at", nullable = false)

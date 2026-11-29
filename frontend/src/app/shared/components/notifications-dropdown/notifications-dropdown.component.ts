@@ -93,12 +93,12 @@ import { NotificationItem } from '../../../core/models/models';
       }
     }
     .notif-label {
-      font-family: 'Cairo', sans-serif;
+      font-family: var(--font-sans);
     }
     .notif-badge {
       position: absolute;
       top: -3px;
-      right: -3px;
+      inset-inline-end: -3px;
       background: #ef4444;
       color: #ffffff;
       font-size: 0.7rem;
@@ -114,7 +114,7 @@ import { NotificationItem } from '../../../core/models/models';
     .notif-dropdown {
       position: absolute;
       top: 120%;
-      left: 0;
+      inset-inline-end: 0;
       width: 320px;
       max-height: 400px;
       overflow-y: auto;
@@ -122,6 +122,7 @@ import { NotificationItem } from '../../../core/models/models';
       background: rgba(19, 27, 46, 0.98);
       border: 1px solid var(--border-glow);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      text-align: start;
     }
     .btn-text {
       background: transparent;
@@ -140,7 +141,7 @@ import { NotificationItem } from '../../../core/models/models';
       }
 
       &.unread {
-        border-right: 3px solid var(--primary-color);
+        border-inline-start: 3px solid var(--primary-color);
         background: rgba(16, 185, 129, 0.08);
       }
     }

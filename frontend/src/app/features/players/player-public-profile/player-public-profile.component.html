@@ -1,7 +1,7 @@
 <main class="public-profile page-container section-padding">
   <div class="container">
     <a routerLink="/players" class="back-link">
-      <i class="fa-solid fa-arrow-right"></i>
+      <i class="fa-solid" [class.fa-arrow-right]="i18n.isRtl()" [class.fa-arrow-left]="!i18n.isRtl()"></i>
       {{ i18n.isRtl() ? 'العودة لدليل اللاعبين' : 'Back to Players Directory' }}
     </a>
 
